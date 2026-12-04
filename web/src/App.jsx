@@ -4,6 +4,7 @@ import Layout from './componentes/Layout';
 import Login from './paginas/Login';
 import Painel from './paginas/Painel';
 import Modulo from './paginas/Modulo';
+import Epi from './paginas/Epi';
 
 export default function App() {
   const { usuario, carregando } = useSessao();
@@ -13,6 +14,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Painel />} />
+        <Route path="epi" element={<Epi />} />
         <Route path="modulo/:chave" element={<Modulo />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

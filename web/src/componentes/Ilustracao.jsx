@@ -1,0 +1,87 @@
+// Desenhos em traço branco do painel lateral: um para cada área do sistema
+const DESENHOS = {
+  login: (
+    <>
+      <path d="M45 105 a55 55 0 0 1 110 0" />
+      <path d="M28 105 h144" />
+      <path d="M80 52 v-18 M100 47 v-20 M120 52 v-18" />
+      <path d="M100 145 l40 14 v30 c0 28 -18 46 -40 56 c-22 -10 -40 -28 -40 -56 v-30 z" />
+      <path d="M84 196 l12 12 l22 -24" />
+    </>
+  ),
+  painel: (
+    <>
+      <path d="M100 20 l55 20 v45 c0 40 -25 65 -55 78 c-30 -13 -55 -38 -55 -78 v-45 z" />
+      <path d="M82 112 v-28 M100 112 v-44 M118 112 v-20" />
+      <circle cx="100" cy="200" r="13" />
+      <circle cx="100" cy="200" r="4" className="cheio" />
+      <path d="M58 245 h84" />
+    </>
+  ),
+  epi: (
+    <>
+      <path d="M50 78 a50 50 0 0 1 100 0" />
+      <path d="M34 78 h132" />
+      <path d="M100 28 v50 M58 56 q42 14 84 0" />
+      <ellipse cx="74" cy="132" rx="17" ry="12" />
+      <ellipse cx="126" cy="132" rx="17" ry="12" />
+      <path d="M91 130 h18 M57 128 h-16 M143 128 h16" />
+      <path d="M58 182 l22 -10 l20 24 l20 -24 l22 10 l10 66 h-104 z" />
+      <path d="M68 218 h64 M100 196 v52" />
+    </>
+  ),
+  saude: (
+    <>
+      <path d="M84 50 h32 v30 h30 v32 h-30 v30 h-32 v-30 h-30 v-32 h30 z" />
+      <path d="M30 210 h38 l10 -22 l16 44 l14 -34 l9 12 h53" />
+    </>
+  ),
+  fogo: (
+    <>
+      <rect x="78" y="92" width="44" height="130" rx="16" />
+      <path d="M90 92 v-18 h20 v18" />
+      <path d="M84 70 h40" />
+      <path d="M110 74 q34 0 34 34 v26" />
+      <path d="M78 150 h44" />
+      <path d="M100 34 c12 12 12 22 0 30 c-12 -8 -12 -18 0 -30 z" />
+    </>
+  ),
+  documento: (
+    <>
+      <rect x="58" y="42" width="84" height="120" rx="7" />
+      <path d="M84 42 v-10 h32 v10" />
+      <path d="M74 78 h52 M74 98 h52 M74 118 h34" />
+      <path d="M78 205 l15 15 l29 -31" />
+      <path d="M58 245 h84" />
+    </>
+  )
+};
+
+export default function Ilustracao({ tipo = 'documento' }) {
+  return (
+    <svg className="ilustracao" viewBox="0 0 200 260" aria-hidden="true">
+      {DESENHOS[tipo] || DESENHOS.documento}
+    </svg>
+  );
+}
+
+// Moldura das imagens: painel verde com onda à esquerda, conteúdo branco à direita
+export function Moldura({ ilustracao, subtitulo, children }) {
+  return (
+    <div className="fundo">
+      <div className="moldura">
+        <aside className="lateral">
+          <Ilustracao tipo={ilustracao} />
+          <svg className="onda" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M100 0 L48 0 C 22 22, 22 42, 68 62 C 98 76, 70 92, 58 100 L100 100 Z" />
+          </svg>
+          <div className="marca">
+            <strong>SESMT.APP</strong>
+            <span>{subtitulo}</span>
+          </div>
+        </aside>
+        <div className="principal">{children}</div>
+      </div>
+    </div>
+  );
+}

@@ -5,7 +5,7 @@ import { query } from '../api';
 import { useSessao } from '../sessao';
 import { moduloPorChave } from '../modulos';
 import { formatarCelula, formatarData } from '../formato';
-import { useApi, Estado, BotoesRelatorio } from '../componentes/comum';
+import { useApi, Estado, BotoesRelatorio, Semaforo } from '../componentes/comum';
 
 export default function Modulo() {
   const { chave } = useParams();
@@ -17,13 +17,17 @@ export default function Modulo() {
   const { dados, erro, carregando } = useApi(modulo ? `/relatorios/${chave}/dados${query(params)}` : null);
   if (!modulo) return <Navigate to="/" replace />;
 
+  const colSituacao = dados ? dados.colunas.findIndex((c) => c.titulo === 'Situação') : -1;
   const termo = busca.trim().toLowerCase();
   const linhas = dados ? dados.linhas.filter((l) => !termo || l.celulas.some((c) => String(c ?? '').toLowerCase().includes(termo))) : [];
 
   return (
     <>
       <div className="titulo-pagina">
-        <h1>{modulo.nome}</h1>
+        <div>
+          <h1>{modulo.nome}</h1>
+          <p className="subtitulo">{modulo.descricao}</p>
+        </div>
         <BotoesRelatorio tipo={chave} params={params} />
       </div>
       <div className="filtros">
@@ -45,13 +49,15 @@ export default function Modulo() {
                 <div className="tabela-rolagem">
                   <table className="tabela">
                     <thead>
-                      <tr><th aria-label="Semáforo" />{dados.colunas.map((c) => <th key={c.titulo}>{c.titulo}</th>)}</tr>
+                      <tr>{dados.colunas.map((c) => <th key={c.titulo}>{c.titulo}</th>)}{colSituacao < 0 && <th>Situação</th>}</tr>
                     </thead>
                     <tbody>
                       {linhas.map((l, n) => (
-                        <tr key={n} className={`linha-${l.cor}`}>
-                          <td><span className={`ponto ${l.cor}`} /></td>
-                          {l.celulas.map((c, i) => <td key={i}>{formatarCelula(c, dados.colunas[i].tipo)}</td>)}
+                        <tr key={n}>
+                          {l.celulas.map((c, i) => (
+                            <td key={i}>{i === colSituacao ? <Semaforo cor={l.cor} texto={formatarCelula(c)} /> : formatarCelula(c, dados.colunas[i].tipo)}</td>
+                          ))}
+                          {colSituacao < 0 && <td><Semaforo cor={l.cor} /></td>}
                         </tr>
                       ))}
                     </tbody>

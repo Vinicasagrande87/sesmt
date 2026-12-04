@@ -7,15 +7,27 @@ import { useApi, Semaforo, Estado, BotoesRelatorio } from '../componentes/comum'
 
 const pct = (p) => (p === null || p === undefined ? '—' : `${String(p).replace('.', ',')}%`);
 
+// Frase curta do cartão: o mais grave primeiro
+function detalhe(b) {
+  if (!b.total) return 'sem dados';
+  if (b.vermelho) return `${b.vermelho} ${b.vermelho === 1 ? 'crítico' : 'críticos'}`;
+  if (b.amarelo) return `${b.amarelo} em atenção`;
+  return `${b.em_dia} de ${b.total} em dia`;
+}
+
 export default function Painel() {
-  const { filialId, dataBase } = useSessao();
+  const { filialId, dataBase, usuario } = useSessao();
   const params = { filial_id: filialId, data_base: dataBase };
   const { dados, erro, carregando } = useApi(`/painel/conformidade${query(params)}`);
+  const filial = usuario.filiais.find((f) => String(f.id) === String(filialId));
 
   return (
     <>
       <div className="titulo-pagina">
-        <h1>Painel de conformidade</h1>
+        <div>
+          <h1>Painel de conformidade</h1>
+          <p className="subtitulo">Situação de cada módulo {filial ? `na ${filial.nome}` : 'em todas as filiais'}</p>
+        </div>
         <BotoesRelatorio tipo="conformidade" params={params} />
       </div>
       <Estado carregando={carregando} erro={erro}>
@@ -31,27 +43,19 @@ function ConteudoPainel({ dados }) {
     <>
       {!dados.atual && <p className="aviso-data">Situação como estava em {formatarData(dados.data_base)}</p>}
       <section className="resumo-geral">
-        <Semaforo cor={g.cor} />
-        <div><strong>{pct(g.percentual)}</strong><span className="sutil">em dia</span></div>
-        <div><strong>{g.total}</strong><span className="sutil">verificados</span></div>
-        <div><strong className="txt-amarelo">{g.amarelo}</strong><span className="sutil">atenção</span></div>
-        <div><strong className="txt-vermelho">{g.vermelho}</strong><span className="sutil">críticos</span></div>
+        <div><strong>{pct(g.percentual)}</strong><span>em dia</span></div>
+        <div><strong>{g.total}</strong><span>verificados</span></div>
+        <div><strong className="txt-amarelo">{g.amarelo}</strong><span>em atenção</span></div>
+        <div><strong className="txt-vermelho">{g.vermelho}</strong><span>críticos</span></div>
       </section>
 
       <section className="cartoes">
         {MODULOS.filter((m) => g.modulos[m.chave]).map((m) => {
           const b = g.modulos[m.chave];
           return (
-            <Link key={m.chave} to={`/modulo/${m.chave}`} className={`cartao borda-${b.cor}`}>
-              <div className="cartao-topo">
-                <span className="cartao-nome">{m.nome}</span>
-                <Semaforo cor={b.cor} texto={pct(b.percentual)} />
-              </div>
-              <div className="cartao-numeros">
-                <span>{b.total} verificados</span>
-                {b.amarelo > 0 && <span className="txt-amarelo">{b.amarelo} atenção</span>}
-                {b.vermelho > 0 && <span className="txt-vermelho">{b.vermelho} críticos</span>}
-              </div>
+            <Link key={m.chave} to={`/modulo/${m.chave}`} className="cartao">
+              <span className="cartao-nome"><span className={`ponto ${b.cor}`} />{m.nome}</span>
+              <span className="cartao-detalhe">{detalhe(b)}</span>
             </Link>
           );
         })}
@@ -63,7 +67,7 @@ function ConteudoPainel({ dados }) {
           <div className="tabela-rolagem">
             <table className="tabela matriz">
               <thead>
-                <tr><th>Filial</th><th>Geral</th>{MODULOS.map((m) => <th key={m.chave} title={m.nome}>{m.nome}</th>)}</tr>
+                <tr><th>Filial</th><th>Geral</th>{MODULOS.map((m) => <th key={m.chave}>{m.nome}</th>)}</tr>
               </thead>
               <tbody>
                 {dados.filiais.map((f) => (
@@ -72,7 +76,7 @@ function ConteudoPainel({ dados }) {
                     <td><Semaforo cor={f.cor} texto={pct(f.percentual)} /></td>
                     {MODULOS.map((m) => {
                       const b = f.modulos[m.chave];
-                      return <td key={m.chave}>{b ? <Semaforo cor={b.cor} texto={b.total ? pct(b.percentual) : '—'} /> : '—'}</td>;
+                      return <td key={m.chave}>{b && b.total ? <Semaforo cor={b.cor} texto={pct(b.percentual)} /> : '—'}</td>;
                     })}
                   </tr>
                 ))}

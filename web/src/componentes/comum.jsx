@@ -43,8 +43,8 @@ export function BotoesRelatorio({ tipo, params }) {
   }
   return (
     <div className="botoes-relatorio">
-      <button onClick={() => baixar('pdf')}>Relatório PDF</button>
-      <button onClick={() => baixar('xlsx')}>Excel</button>
+      <button className="secundario" onClick={() => baixar('pdf')}>PDF</button>
+      <button className="secundario" onClick={() => baixar('xlsx')}>Excel</button>
       {msg && <span className="sutil">{msg}</span>}
     </div>
   );
