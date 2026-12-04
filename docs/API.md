@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 248 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 256 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -381,6 +381,19 @@ São 248 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/sesmt-servico-filiais/:id/encerrar` | admin |  |
 | PUT | `/api/sesmt-profissionais/:id` | admin |  |
 | POST | `/api/sesmt-profissionais/:id/saida` | admin |  |
+
+## Laudos: LTCAT, insalubridade (NR-15) e periculosidade (NR-16), com conclusões por setor + função e os adicionais
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/laudos` | qualquer perfil logado |  |
+| GET | `/api/laudos/pendencias` | qualquer perfil logado |  |
+| GET | `/api/laudos/adicionais` | qualquer perfil logado |  |
+| POST | `/api/laudos` | admin, gestor, tecnico |  |
+| GET | `/api/laudos/:id` | qualquer perfil logado |  |
+| GET | `/api/laudos/:id/arquivo` | qualquer perfil logado |  |
+| POST | `/api/laudos/:id/anular` | admin, gestor |  |
+| GET | `/api/funcionarios/:id/adicionais` | qualquer perfil logado |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 

@@ -295,6 +295,21 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 - **Registro no gov.br (4.6):** fica pendente se a equipe ou as filiais atendidas mudarem depois da última atualização.
 - **Pendências:** filial obrigada sem SESMT, filial não atendida, equipe abaixo do Anexo II, sem coordenador, profissional sem registro e registro no gov.br pendente. Também entram no semáforo e no relatório PDF/Excel, com "como estava em".
 
+### Laudos: LTCAT, insalubridade (NR-15) e periculosidade (NR-16)
+- **O PDF assinado é a fonte:** responsável técnico, registro (CREA/CRM), ART e revisão prevista.
+- **Conclusões por setor + função:**
+  - agente avaliado, com o código da tabela 24 do eSocial;
+  - insalubridade com o anexo da NR-15 e o grau (10%, 20% ou 40%);
+  - periculosidade pelo anexo da NR-16 (30%);
+  - aposentadoria especial (15, 20 ou 25 anos) e se o EPI é eficaz;
+  - ou "sem exposição".
+- **Vale o mais recente** de cada tipo na filial. Laudo errado é anulado, e o anterior volta a valer. Laudos e conclusões só aceitam inclusão.
+- **Adicionais de cada funcionário** pelo setor e função:
+  - vale o maior grau de insalubridade;
+  - insalubridade e periculosidade não se acumulam (CLT, art. 193, § 2º), e o sistema avisa que o empregado precisa escolher;
+  - há uma lista para a folha com quem recebe adicional ou tem aposentadoria especial.
+- **Pendências:** filial sem LTCAT, setor/função com empregados fora do LTCAT e revisão vencida ou chegando. Também entram no semáforo, no relatório, nos avisos, no fechamento mensal e no "como estava em".
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -344,8 +359,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 7. ~~**Relatórios:** PDF e Excel com código de verificação, situação "como estava em uma data" e painel de conformidade~~ ✅ concluída
 8. ~~**Encadeamento por hash e fechamento mensal:** prova de que nada foi alterado depois~~ ✅ concluída
 9. ~~**SESMT (NR-4):** dimensionamento pelo Anexo II, modalidade por UF, equipe e registro no gov.br~~ ✅ concluída
-10. Próximos módulos do backend: laudos (LTCAT, insalubridade e periculosidade), NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
-11. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+10. ~~**Laudos:** LTCAT, insalubridade e periculosidade, com os adicionais de cada funcionário~~ ✅ concluída
+11. Próximos módulos do backend: NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+12. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -381,7 +397,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS e SESMT (NR-4);
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4) e laudos;
 - apaga tudo no fim.
 
 ## Principais rotas

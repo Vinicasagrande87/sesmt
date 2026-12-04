@@ -11,9 +11,11 @@ const { situacaoPermissoes } = require('./permissoes');
 const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
 const { situacaoSesmt } = require('./sesmt');
+const { situacaoLaudos } = require('./laudos');
 
 const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
+const chaveLaudo = (i) => (i.situacao === 'funcao_sem_avaliacao' ? `sf${i.setor_id}:${i.funcao_id}` : i.laudo_id && i.situacao !== 'em_dia' ? `l${i.laudo_id}` : i.situacao === 'sem_ltcat' ? 'ltcat' : 'ok');
 const ORDEM_COR = ['cinza', 'verde', 'amarelo', 'vermelho'];
 const pior = (a, b) => (ORDEM_COR.indexOf(a) >= ORDEM_COR.indexOf(b) ? a : b);
 
@@ -113,6 +115,16 @@ const MODULOS = {
     chave: (i) => chaveSesmt(i),
     gravidade: (i) => (['em_dia', 'nao_obrigado'].includes(i.situacao) ? null
       : ['sem_sesmt', 'filial_nao_atendida', 'equipe_incompleta'].includes(i.situacao) ? 'vermelho' : 'amarelo')
+  },
+  // Laudos: sem LTCAT ou revisão vencida = vermelho; setor/função fora do LTCAT ou revisão chegando = amarelo
+  laudos: {
+    nome: 'Laudos (LTCAT, insalubridade, periculosidade)',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoLaudos(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: chaveLaudo(i) })) };
+    },
+    chave: (i) => chaveLaudo(i),
+    gravidade: (i) => (i.situacao === 'em_dia' ? null : ['sem_ltcat', 'revisao_vencida'].includes(i.situacao) ? 'vermelho' : 'amarelo')
   },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };

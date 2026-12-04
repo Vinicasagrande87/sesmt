@@ -35,6 +35,7 @@ const FechamentoController = require('./controllers/FechamentoController');
 const AvisoController = require('./controllers/AvisoController');
 const OpcaoController = require('./controllers/OpcaoController');
 const SesmtController = require('./controllers/SesmtController');
+const LaudoController = require('./controllers/LaudoController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -346,6 +347,16 @@ routes.post('/sesmt/servicos/:id/registro', matriz, SesmtController.registrar);
 routes.post('/sesmt-servico-filiais/:id/encerrar', matriz, SesmtController.encerrarAtendimento);
 routes.put('/sesmt-profissionais/:id', matriz, SesmtController.alterarProfissional);
 routes.post('/sesmt-profissionais/:id/saida', matriz, SesmtController.saidaProfissional);
+
+// Laudos: LTCAT, insalubridade (NR-15) e periculosidade (NR-16), com conclusões por setor + função e os adicionais
+routes.get('/laudos', LaudoController.index);
+routes.get('/laudos/pendencias', LaudoController.pendencias);
+routes.get('/laudos/adicionais', LaudoController.adicionais);
+routes.post('/laudos', operacao, LaudoController.create);
+routes.get('/laudos/:id', LaudoController.show);
+routes.get('/laudos/:id/arquivo', LaudoController.arquivo);
+routes.post('/laudos/:id/anular', gestao, LaudoController.anular);
+routes.get('/funcionarios/:id/adicionais', LaudoController.doFuncionario);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

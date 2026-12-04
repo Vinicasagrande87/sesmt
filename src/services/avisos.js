@@ -14,6 +14,7 @@ const { situacaoOcorrencias, TIPOS: TIPOS_OCORRENCIA } = require('./ocorrencias'
 const { situacaoAcoes } = require('./acoes');
 const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
+const { situacaoLaudos } = require('./laudos');
 
 const COMO_MATRIZ = { usuario: { perfil: 'admin', filiais: null } }; // os avisos olham todas as filiais
 const MANUTENCOES = { recarga: 'Recarga', teste_hidrostatico: 'Teste hidrostático', manutencao: 'Manutenção' };
@@ -100,6 +101,12 @@ async function montarAvisos(db, { dataHoje = hoje() } = {}) {
     if (!c.vencimento) continue;
     const textos = { edital_proximo: 'publicar o edital da eleição da CIPA', edital_atrasado: 'publicar o edital da eleição da CIPA (atrasado)', reuniao_atrasada: 'fazer a reunião ordinária mensal da CIPA' };
     if (textos[c.situacao]) add({ modulo: 'CIPA', filial_id: c.filial_id, filial: c.filial, data: c.vencimento, descricao: textos[c.situacao] });
+  }
+
+  // Laudos: revisão prevista chegando ou vencida
+  for (const l of await situacaoLaudos(db, COMO_MATRIZ, {}, { dias })) {
+    if (!['revisao_vencida', 'revisao_vencendo'].includes(l.situacao)) continue;
+    add({ modulo: 'Laudo', filial_id: l.filial_id, filial: l.filial, data: l.vencimento, descricao: `revisar o ${l.laudo}` });
   }
 
   // Plano de ação: abertas com prazo até a data-limite (o responsável também recebe as suas)

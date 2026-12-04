@@ -35,7 +35,10 @@ const SITUACOES = {
   // SESMT (NR-4)
   sem_sesmt: 'Obrigada a ter SESMT e não tem', filial_nao_atendida: 'Filial não atendida por SESMT', equipe_incompleta: 'Equipe abaixo do Anexo II',
   sem_coordenador: 'SESMT sem coordenador', profissional_sem_registro: 'Profissional sem CPF ou registro', registro_gov_pendente: 'Registro no gov.br pendente',
-  nao_obrigado: 'Não obrigada'
+  nao_obrigado: 'Não obrigada',
+  // Laudos
+  sem_ltcat: 'Sem LTCAT vigente', revisao_vencida: 'Revisão do laudo vencida', revisao_vencendo: 'Revisão do laudo chegando',
+  funcao_sem_avaliacao: 'Setor/função fora do LTCAT'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -205,6 +208,18 @@ RELATORIOS.sesmt = {
     { titulo: 'Serviço', largura: 120, valor: (i) => i.servico || '' },
     { titulo: 'Situação', largura: 140, valor: (i) => rotulo(i.situacao) },
     { titulo: 'Detalhe', largura: 287, valor: (i) => [i.profissional, i.detalhe].filter(Boolean).join(': ') }
+  ]
+};
+
+RELATORIOS.laudos = {
+  titulo: 'Laudos — LTCAT, insalubridade e periculosidade',
+  modulo: MODULOS.laudos,
+  colunas: [
+    { titulo: 'Filial', largura: 130, valor: (i) => i.filial },
+    { titulo: 'Laudo', largura: 160, valor: (i) => i.laudo || '' },
+    { titulo: 'Situação', largura: 150, valor: (i) => comMarca(i) },
+    { titulo: 'Detalhe', largura: 252, valor: (i) => i.detalhe || '' },
+    { titulo: 'Revisão', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };
 
