@@ -31,7 +31,7 @@ export const entregas = {
   acoes: [
     { rotulo: 'Estornar', perigo: true, quem: P.GESTAO, mostrar: (l) => !l.estornada, rota: (l) => `/entregas/${l.id}/estorno`,
       explicacao: 'O item volta ao estoque e a entrega fica marcada como estornada.', campos: [motivo] },
-    { rotulo: 'Foto', baixar: (l) => `/entregas/${l.id}/foto`, mostrar: (l) => l.metodo_assinatura === 'manual', nomeArquivo: 'foto-entrega.jpg' },
+    { rotulo: 'Foto', baixar: (l) => `/entregas/${l.id}/foto`, mostrar: (l) => l.tem_foto, nomeArquivo: 'foto-entrega.jpg' },
     { rotulo: 'Verificar', link: (l) => `/verificar/${l.codigo_verificacao}`, mostrar: (l) => l.codigo_verificacao }
   ]
 };
@@ -69,7 +69,7 @@ export const catalogoEpi = {
     { rotulo: 'Renovar CA', quem: P.MATRIZ, rota: (l) => `/epis/${l.id}/cas`,
       campos: [{ nome: 'numero', rotulo: 'Número do CA', obrigatorio: true }, { nome: 'validade', rotulo: 'Validade', tipo: 'data', obrigatorio: true }] },
     { rotulo: 'Novo tamanho', quem: P.MATRIZ, rota: (l) => `/epis/${l.id}/itens`,
-      campos: [{ nome: 'tamanho', rotulo: 'Tamanho', obrigatorio: true }, { nome: 'codigo', rotulo: 'Código interno' }] }
+      campos: [{ nome: 'tamanho', rotulo: 'Tamanho', obrigatorio: true, max: 20 }, { nome: 'codigo', rotulo: 'Código interno', max: 40 }] }
   ],
   detalhe: {
     rota: (l) => `/epis/${l.id}`, titulo: (l) => l.nome,

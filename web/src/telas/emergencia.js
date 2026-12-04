@@ -166,7 +166,7 @@ export const brigadas = {
         { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true, padrao: hoje },
         { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: 'brigada.tipos_simulado', obrigatorio: true },
         { nome: 'cenario', rotulo: 'Cenário', obrigatorio: true },
-        { nome: 'participantes', rotulo: 'Brigadistas que participaram', tipo: 'multi', numerico: true,
+        { nome: 'participantes', rotulo: 'Brigadistas que participaram', tipo: 'multi', numerico: true, obrigatorio: true,
           opcoes: (d.membros || []).filter((m) => !m.fim).map((m) => ({ valor: String(m.id), rotulo: m.funcionario || m.nome })) },
         { nome: 'tempo_abandono_seg', rotulo: 'Tempo de abandono (segundos)', tipo: 'numero', mostrar: (v) => v.tipo === 'completo', obrigatorio: true },
         { nome: 'populacao_envolvida', rotulo: 'Pessoas envolvidas', tipo: 'numero' },

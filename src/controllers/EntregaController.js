@@ -128,7 +128,8 @@ module.exports = {
         'entregas.data_entrega', 'entregas.data_hora', 'entregas.data_proxima_troca',
         'entregas.metodo_assinatura', 'entregas.assinatura_status', 'entregas.codigo_verificacao',
         'entregas.custo_total', 'usuarios.nome as entregue_por',
-        knex.raw('(est.id is not null) as estornada'), 'est.motivo as estorno_motivo'
+        knex.raw('(est.id is not null) as estornada'), 'est.motivo as estorno_motivo',
+        knex.raw('(entregas.foto_arquivo_id is not null) as tem_foto')
       )
       .orderBy([{ column: 'entregas.data_entrega', order: 'desc' }, { column: 'entregas.id', order: 'desc' }]);
     if (!ehAdmin(req)) query.whereIn(filialDaEntrega, req.usuario.filiais);

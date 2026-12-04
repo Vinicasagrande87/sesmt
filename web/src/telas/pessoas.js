@@ -150,7 +150,7 @@ const riscoSub = [
 const camposGrupo = [
   { nome: 'setor_id', rotulo: 'Setor', tipo: 'select', fonte: 'setores', obrigatorio: true },
   { nome: 'atividade', rotulo: 'Atividade / GHE', obrigatorio: true },
-  { nome: 'funcao_ids', rotulo: 'Funções do grupo', tipo: 'multi', fonte: 'funcoes' },
+  { nome: 'funcao_ids', rotulo: 'Funções do grupo', tipo: 'multi', fonte: 'funcoes', obrigatorio: true },
   { nome: 'descricao_atividades', rotulo: 'Descrição das atividades', tipo: 'textarea' },
   { nome: 'medidas_controle', rotulo: 'Medidas de controle', tipo: 'textarea' },
   { nome: 'unidade_fisica', rotulo: 'Unidade física' },
@@ -220,10 +220,10 @@ export const ordensServico = {
   ],
   extras: [{ rotulo: 'Ciência por QR', link: () => '/leitor.html' }],
   acoes: [
-    { rotulo: 'OS em PDF', mostrar: (l) => ['em_dia', 'ciencia_pendente'].includes(l.situacao), carregar: (l) => `/funcionarios/${l.funcionario_id}/ordem-servico`,
-      baixar: (l, c, d) => `/ordens-servico/${d.os.id}/pdf`, nomeArquivo: 'ordem-servico.pdf' },
-    { rotulo: 'Ciência manual', quem: P.GESTAO, mostrar: (l) => l.situacao === 'ciencia_pendente', carregar: (l) => `/funcionarios/${l.funcionario_id}/ordem-servico`,
-      rota: (l, c, d) => `/ordens-servico/${d.os.id}/ciencias/manual`,
+    { rotulo: 'OS em PDF', mostrar: (l) => !!l.ordem_servico_id,
+      baixar: (l) => `/ordens-servico/${l.ordem_servico_id}/pdf`, nomeArquivo: 'ordem-servico.pdf' },
+    { rotulo: 'Ciência manual', quem: P.GESTAO, mostrar: (l) => l.situacao === 'ciencia_pendente' && !!l.ordem_servico_id,
+      rota: (l) => `/ordens-servico/${l.ordem_servico_id}/ciencias/manual`,
       explicacao: 'Sem o crachá: anexe a OS assinada em papel e justifique.',
       campos: [
         { nome: 'data_ciencia', rotulo: 'Data da ciência', tipo: 'data', obrigatorio: true, padrao: hoje },
@@ -252,7 +252,7 @@ const documento = (alvo) => ({
     { nome: 'treinamento_id', rotulo: 'Treinamento', tipo: 'select', fonte: 'treinamentos', mostrar: (v) => v.tipo === 'treinamento' },
     { nome: 'resultado', rotulo: 'Resultado do ASO', tipo: 'select', opcoes: 'asos.resultados', mostrar: (v) => v.tipo === 'aso' },
     { nome: 'data_documento', rotulo: 'Data do documento', tipo: 'data', obrigatorio: true },
-    { nome: 'data_vencimento', rotulo: 'Vencimento', tipo: 'data' },
+    { nome: 'data_vencimento', rotulo: 'Vencimento', tipo: 'data', obrigatorio: (v) => ['pgr', 'pcmso', 'aso'].includes(v.tipo) },
     { nome: 'descricao', rotulo: 'Descrição' },
     arquivo()
   ],

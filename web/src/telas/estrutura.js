@@ -168,7 +168,7 @@ export const usuarios = {
     ],
     inicial: (l) => ({ ...l, filiais: (l.filiais || []).map((f) => String(f.id)) })
   },
-  acoes: [{ rotulo: 'Encerrar sessões', quem: P.MATRIZ, rota: (l) => `/usuarios/${l.id}/encerrar-sessoes`, confirmar: (l) => `Desconectar ${l.nome} de todos os aparelhos?` }]
+  acoes: [{ rotulo: 'Encerrar sessões', quem: P.MATRIZ, mostrar: (l, ctx) => l.id !== ctx.usuario.id, rota: (l) => `/usuarios/${l.id}/encerrar-sessoes`, confirmar: (l) => `Desconectar ${l.nome} de todos os aparelhos?` }]
 };
 
 export const destinatarios = {

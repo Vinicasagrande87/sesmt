@@ -80,7 +80,7 @@ export const ocorrencias = {
       campos: [
         { nome: 'metodo', rotulo: 'Método', tipo: 'select', opcoes: 'ocorrencias.metodos', obrigatorio: true },
         { nome: 'data_inicio', rotulo: 'Início da investigação', tipo: 'data', padrao: hoje },
-        { nome: 'equipe', rotulo: 'Equipe', tipo: 'tags', dica: 'nomes separados por vírgula' },
+        { nome: 'equipe', rotulo: 'Equipe', tipo: 'tags', obrigatorio: true, dica: 'nome – função; separe as pessoas por vírgula' },
         { nome: 'descricao_fatos', rotulo: 'Descrição dos fatos', tipo: 'textarea' },
         { nome: 'causas', rotulo: 'Causas', tipo: 'lista', adicionar: 'Causa', subcampos: [
           { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: 'ocorrencias.tipos_causa', obrigatorio: true },
@@ -94,7 +94,7 @@ export const ocorrencias = {
         const i = l.investigacao || {};
         return { ...i, data_inicio: i.data_inicio || hoje(), equipe: (i.equipe || []).join(', '), causas: (i.causas || []).map((c) => ({ tipo: c.tipo, categoria: c.categoria || '', descricao: c.descricao })) };
       } },
-    { rotulo: 'Abrir ação', soNoDetalhe: true, quem: P.OPERACAO, rota: () => '/acoes',
+    { rotulo: 'Abrir ação', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => l.status !== 'cancelada', rota: () => '/acoes',
       campos: [
         { nome: 'titulo', rotulo: 'Ação', obrigatorio: true }, { nome: 'prazo', rotulo: 'Prazo', tipo: 'data', obrigatorio: true },
         { nome: 'tipo_medida', rotulo: 'Tipo de medida', tipo: 'select', opcoes: 'acoes.tipos_medida', obrigatorio: true },
@@ -102,7 +102,7 @@ export const ocorrencias = {
         { nome: 'responsavel_id', rotulo: 'Responsável', tipo: 'select', fonte: 'usuarios' }, { nome: 'responsavel_nome', rotulo: 'Responsável (nome)' }
       ],
       transformar: (c, v, l) => ({ ...c, filial_id: l.filial_id, origem_tipo: 'ocorrencia', origem_id: l.id }) },
-    { rotulo: 'Anexar', soNoDetalhe: true, quem: P.CADASTRO, rota: (l) => `/ocorrencias/${l.id}/anexos`,
+    { rotulo: 'Anexar', soNoDetalhe: true, quem: P.CADASTRO, mostrar: (l) => l.status !== 'cancelada', rota: (l) => `/ocorrencias/${l.id}/anexos`,
       campos: [{ nome: 'descricao', rotulo: 'Descrição', obrigatorio: true }, arquivo()] },
     { rotulo: 'Concluir', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => !['concluida', 'cancelada'].includes(l.status), rota: (l) => `/ocorrencias/${l.id}/concluir`,
       confirmar: 'Concluir a ocorrência? É preciso ter investigação com causa e conclusão, e CAT de cada empregado com lesão.' },
@@ -112,7 +112,7 @@ export const ocorrencias = {
     rota: (l) => `/ocorrencias/${l.id}`, titulo: (l) => `Ocorrência ${l.numero}`,
     sub: {
       vitimas: { titulo: 'Vítimas', colunas: ['nome', 'vinculo', 'houve_lesao', 'parte_corpo', 'houve_afastamento', 'dias_perdidos', 'obito'], acoes: [
-        { rotulo: 'Registrar CAT', quem: P.CADASTRO, mostrar: (v) => v.vinculo === 'empregado', rota: (v) => `/ocorrencia-vitimas/${v.id}/cats`,
+        { rotulo: 'Registrar CAT', quem: P.CADASTRO, mostrar: (v) => v.vinculo === 'empregado' && v._pai.status !== 'cancelada', rota: (v) => `/ocorrencia-vitimas/${v.id}/cats`,
           campos: [
             { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: 'ocorrencias.tipos_cat', obrigatorio: true, padrao: 'inicial' },
             { nome: 'numero', rotulo: 'Nº da CAT (recibo)', obrigatorio: true },
@@ -120,7 +120,7 @@ export const ocorrencias = {
             { nome: 'emitente', rotulo: 'Emitente', tipo: 'select', opcoes: { empregador: 'Empregador', sindicato: 'Sindicato', medico: 'Médico', segurado: 'Segurado/dependente', autoridade: 'Autoridade pública' }, padrao: 'empregador' },
             observacao, arquivo(false, 'CAT (PDF)')
           ] },
-        { rotulo: 'Retorno / afastamento', quem: P.CADASTRO, metodo: 'PUT', rota: (v) => `/ocorrencia-vitimas/${v.id}`,
+        { rotulo: 'Retorno / afastamento', quem: P.CADASTRO, mostrar: (v) => v._pai.status !== 'cancelada', metodo: 'PUT', rota: (v) => `/ocorrencia-vitimas/${v.id}`,
           campos: [
             { nome: 'houve_afastamento', rotulo: 'Houve afastamento', tipo: 'checkbox' },
             { nome: 'data_afastamento', rotulo: 'Afastado desde', tipo: 'data' },
@@ -203,7 +203,7 @@ export const acoes = {
   detalhe: { rota: (l) => `/acoes/${l.id}`, titulo: (l) => `Ação ${l.numero}`,
     sub: { registros: { titulo: 'Histórico', colunas: ['created_at', 'tipo', 'texto', 'usuario'], acoes: [baixar('Evidência', (r) => `/acao-registros/${r.id}/arquivo`, (r) => r.arquivo_id)] } } }
 };
-export const minhasAcoes = { ...acoes, titulo: 'Minhas ações', lista: { rota: '/acoes/minhas', porFilial: false }, filtros: [], novo: null };
+export const minhasAcoes = { ...acoes, titulo: 'Minhas ações', lista: { rota: '/acoes/minhas', porFilial: false, extrair: (b) => b.map((a) => ({ ...a, id: a.acao_id })) }, editar: acoes.editar && { ...acoes.editar, rota: (l) => `/acoes/${l.id}` }, filtros: [], novo: null };
 
 // ---------- Permissões de trabalho ----------
 const camposPt = (ctx) => {
@@ -272,13 +272,14 @@ export const permissoes = {
   acoes: [
     baixar('PDF', (l) => `/permissoes-trabalho/${l.id}/pdf`),
     { rotulo: 'Medição', quem: P.OPERACAO, mostrar: (l) => l.tipo === 'espaco_confinado' && l.status !== 'encerrada', rota: (l) => `/permissoes-trabalho/${l.id}/medicoes`, campos: medicaoCampos },
-    { rotulo: 'Encerrar', quem: P.OPERACAO, mostrar: (l) => !['encerrada', 'cancelada'].includes(l.status), rota: (l) => `/permissoes-trabalho/${l.id}/encerrar`, campos: [observacao] },
+    { rotulo: 'Encerrar', quem: P.OPERACAO, mostrar: (l) => l.status === 'liberada', rota: (l) => `/permissoes-trabalho/${l.id}/encerrar`,
+      campos: [{ ...observacao, rotulo: 'Como a área foi deixada', obrigatorio: true, dica: 'ex.: todos saíram, área limpa e liberada' }] },
     { rotulo: 'Cancelar', perigo: true, quem: P.OPERACAO, mostrar: (l) => !['encerrada', 'cancelada'].includes(l.status), rota: (l) => `/permissoes-trabalho/${l.id}/cancelar`, campos: [motivo] }
   ],
   detalhe: {
     rota: (l) => `/permissoes-trabalho/${l.id}`, titulo: (l) => `Permissão ${l.numero}`,
     sub: { participantes: { titulo: 'Participantes', colunas: ['funcionario', 'empresa', 'papel', 'assinado_em', 'metodo_assinatura'], acoes: [
-      { rotulo: 'Assinatura manual', quem: P.OPERACAO, mostrar: (p) => !p.assinado_em, rota: (p) => `/pt-participantes/${p.id}/assinatura-manual`,
+      { rotulo: 'Assinatura manual', quem: P.OPERACAO, mostrar: (p) => !p.assinado_em && !['encerrada', 'cancelada'].includes(p._pai.status), rota: (p) => `/pt-participantes/${p.id}/assinatura-manual`,
         explicacao: 'Sem o crachá: justifique (funcionário próprio só a gestão pode).', campos: [{ nome: 'observacao', rotulo: 'Justificativa', tipo: 'textarea', obrigatorio: true }] }
     ] } }
   }
@@ -330,7 +331,7 @@ export const mandatos = {
         { nome: 'cargo', rotulo: 'Cargo', tipo: 'select', opcoes: 'cipa.cargos', vazio: 'Sem cargo' },
         { nome: 'inicio', rotulo: 'Desde', tipo: 'data', padrao: l.inicio }
       ] },
-    { rotulo: 'Reunião', soNoDetalhe: true, quem: P.OPERACAO, rota: (l) => `/cipa/mandatos/${l.id}/reunioes`, largo: true,
+    { rotulo: 'Reunião', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => l.tipo === 'cipa', rota: (l) => `/cipa/mandatos/${l.id}/reunioes`, largo: true,
       campos: (l) => [
         { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: { ordinaria: 'Ordinária (mensal)', extraordinaria: 'Extraordinária' }, obrigatorio: true, padrao: 'ordinaria' },
         { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true, padrao: hoje },
@@ -416,7 +417,7 @@ export const servicosSesmt = {
   },
   editar: { quem: P.MATRIZ, nome: (l) => l.nome, campos: [{ nome: 'nome', rotulo: 'Nome', obrigatorio: true }, observacao, { nome: 'fim', rotulo: 'Encerrado em', tipo: 'data' }] },
   acoes: [
-    { rotulo: 'Atender filial', quem: P.MATRIZ, rota: (l) => `/sesmt/servicos/${l.id}/filiais`,
+    { rotulo: 'Atender filial', quem: P.MATRIZ, mostrar: (l) => !l.fim && l.modalidade !== 'individual', rota: (l) => `/sesmt/servicos/${l.id}/filiais`,
       campos: [filial, { nome: 'inicio', rotulo: 'Desde', tipo: 'data', obrigatorio: true, padrao: hoje }] },
     { rotulo: 'Profissional', quem: P.MATRIZ, rota: (l) => `/sesmt/servicos/${l.id}/profissionais`,
       campos: [
@@ -424,7 +425,7 @@ export const servicosSesmt = {
         { nome: 'funcionario_id', rotulo: 'Funcionário (se for do quadro)', tipo: 'select', fonte: 'funcionarios' },
         { nome: 'nome', rotulo: 'Nome', obrigatorio: true }, { nome: 'cpf', rotulo: 'CPF' },
         { nome: 'registro_numero', rotulo: 'Registro profissional' },
-        { nome: 'horas_semanais', rotulo: 'Horas semanais', tipo: 'numero', obrigatorio: true },
+        { nome: 'horas_semanais', rotulo: 'Horas semanais', tipo: 'numero', obrigatorio: true, ajuda: 'O mínimo depende da função e do dimensionamento (NR-4, 4.3.5)' },
         { nome: 'inicio', rotulo: 'Desde', tipo: 'data', obrigatorio: true, padrao: hoje },
         { nome: 'coordenador', rotulo: 'Coordenador do SESMT', tipo: 'checkbox' }
       ] },
@@ -435,7 +436,7 @@ export const servicosSesmt = {
     rota: (l) => `/sesmt/servicos/${l.id}`, titulo: (l) => l.nome,
     sub: {
       filiais_atendidas: { titulo: 'Filiais atendidas', colunas: ['filial', 'uf', 'inicio', 'fim'], acoes: [
-        { rotulo: 'Encerrar', perigo: true, quem: P.MATRIZ, mostrar: (f) => !f.fim, rota: (f) => `/sesmt-servico-filiais/${f.id}/encerrar`,
+        { rotulo: 'Encerrar', perigo: true, quem: P.MATRIZ, mostrar: (f) => !f.fim && f.filial_id !== f._pai.filial_sede_id, rota: (f) => `/sesmt-servico-filiais/${f.id}/encerrar`,
           campos: [{ nome: 'fim', rotulo: 'Até', tipo: 'data', obrigatorio: true, padrao: hoje }] }
       ] },
       profissionais: { titulo: 'Profissionais', colunas: ['nome', 'funcao', 'horas_semanais', 'registro_numero', 'coordenador', 'inicio', 'fim'], acoes: [

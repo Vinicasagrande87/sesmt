@@ -192,7 +192,7 @@ function CampoLista({ campo, valor, alterar, filialPadrao }) {
       {valor.map((linha, i) => (
         <div key={i} className="lista-linha">
           <div className="grade-campos">
-            {campo.subcampos.filter((s) => !s.mostrar || s.mostrar(linha)).map((s) => (
+            {campo.subcampos.filter((s) => !s.mostrar || s.mostrar(linha)).map((s) => resolver(s, linha)).map((s) => (
               <Campo key={s.nome} campo={{ ...s, nome: s.nome }} valor={linha[s.nome]} valores={{ filial_id: filialPadrao, ...linha }} filialPadrao={filialPadrao}
                 alterar={(nome, v) => alterar(valor.map((l, j) => (j === i ? { ...l, [nome]: v } : l)))} />
             ))}
@@ -204,6 +204,9 @@ function CampoLista({ campo, valor, alterar, filialPadrao }) {
     </fieldset>
   );
 }
+
+// obrigatorio pode depender dos outros valores: (valores) => boolean
+const resolver = (c, v) => (typeof c.obrigatorio === 'function' ? { ...c, obrigatorio: c.obrigatorio(v) } : c);
 
 // Formulário completo: grava e mostra o erro do backend (com os detalhes, quando vierem)
 export default function Formulario({ campos, inicial, enviar, rotuloEnviar = 'Salvar', aoConcluir, aoCancelar, extra }) {
@@ -223,8 +226,8 @@ export default function Formulario({ campos, inicial, enviar, rotuloEnviar = 'Sa
   async function submeter(e) {
     e.preventDefault();
     setErro(null);
-    const listaVazia = campos.find((c) => c.tipo === 'lista' && c.obrigatorio && (!c.mostrar || c.mostrar(valores)) && !(valores[c.nome] || []).length);
-    if (listaVazia) { setErro(new Error(`Inclua pelo menos um item em "${listaVazia.rotulo}"`)); return; }
+    const listaVazia = campos.map((c) => resolver(c, valores)).find((c) => ['lista', 'multi'].includes(c.tipo) && c.obrigatorio && (!c.mostrar || c.mostrar(valores)) && !(valores[c.nome] || []).length);
+    if (listaVazia) { setErro(new Error(`${listaVazia.tipo === 'multi' ? 'Escolha' : 'Inclua'} pelo menos um item em "${listaVazia.rotulo}"`)); return; }
     setEnviando(true);
     try {
       const r = await enviar(montarCorpo(campos, valores), valores);
@@ -239,7 +242,7 @@ export default function Formulario({ campos, inicial, enviar, rotuloEnviar = 'Sa
   return (
     <form className="formulario" onSubmit={submeter}>
       <div className="grade-campos">
-        {campos.filter((c) => !c.mostrar || c.mostrar(valores)).map((c) => (
+        {campos.filter((c) => !c.mostrar || c.mostrar(valores)).map((c) => resolver(c, valores)).map((c) => (
           c.tipo === 'secao'
             ? <h3 key={c.nome} className="secao inteira">{c.rotulo}</h3>
             : <Campo key={c.nome} campo={c} valor={valores[c.nome]} valores={valores} alterar={alterar} filialPadrao={filialId} />
