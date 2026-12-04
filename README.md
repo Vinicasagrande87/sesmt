@@ -347,6 +347,15 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - amarelo: treinamento do brigadista ou simulado vencendo.
 - **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal.
 
+### Produtos químicos e FDS (NR-26)
+- **Catálogo do grupo** (a gestão cadastra): nome, fabricante, estado físico, componentes com número CAS (dígito verificador conferido) e a classificação GHS: pictogramas GHS01 a GHS09, palavra de advertência e frases H.
+- **FDS em PDF**, com revisão e data. Vale a revisão mais recente; FDS errada é anulada e a anterior volta a valer.
+- **Locais por filial:** onde o produto é usado ou armazenado (setor, prédio, quantidade máxima). Cada local tem um código para o QR: `/fds/:codigo` mostra a classificação e abre a FDS sem login.
+- **Situação de cada local:**
+  - vermelho: produto perigoso sem FDS;
+  - amarelo: classificação incompleta para o rótulo, FDS com mais de 5 anos ou chegando lá, produto não perigoso sem FDS.
+- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal (a FDS entra no fechamento das filiais que usam o produto).
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -400,8 +409,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 11. ~~**NR-13:** caldeiras, vasos de pressão, tubulações e tanques, com prazos de inspeção e operador treinado~~ ✅ concluída
 12. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
 13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
-14. Próximos módulos do backend: produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
-15. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+14. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
+15. Próximo módulo do backend: eSocial (S-2210, S-2220, S-2240)
+16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -437,7 +447,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis e brigada;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada e produtos químicos;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -569,8 +579,12 @@ Para o front:
 | GET/POST/PUT | `/brigadas` | Brigada por prédio (+ `/:id/plano`, `/:id/membros`, `/brigada-membros/:id/saida`) |
 | POST | `/brigadas/:id/simulados` | Simulado com ata (+ `/brigada-simulados/:id/anular`, `/brigada-simulados/:id/arquivo`) |
 | GET | `/brigadas/pendencias` | Brigada faltando, abaixo do mínimo, treinamento e simulados |
+| GET/POST/PUT | `/produtos-quimicos`, `/produtos-quimicos/locais` | Catálogo com classificação GHS e locais por filial |
+| POST | `/produtos-quimicos/:id/fds` | FDS em PDF (+ `/produto-fds/:id/anular`, `/produto-fds/:id/arquivo`) |
+| GET | `/produtos-quimicos/pendencias` | Sem FDS, classificação incompleta, FDS antiga |
+| GET | `/fds/:codigo` | Público (QR do local): classificação e FDS vigente (+ `/pdf`) |
 
-Todas as rotas, exceto `/ping` e `/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`.
+Todas as rotas, exceto `/ping`, `/auth/login` (e recuperação de senha), `/verificar/:codigo` e `/fds/:codigo`, exigem o cabeçalho `Authorization: Bearer <token>`.
 
 ## Autor
 

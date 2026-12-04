@@ -47,7 +47,9 @@ const SITUACOES = {
   nao_conformidade_sem_acao: 'Não conformidade sem ação', // "atrasada" já vem do plano de ação
   // Brigada
   sem_brigada: 'PPCI prevê brigada e não há', brigada_insuficiente: 'Brigada abaixo do mínimo', brigadista_sem_treinamento: 'Brigadista sem treinamento válido',
-  simulado_atrasado: 'Simulado atrasado', treinamento_vencendo: 'Treinamento vencendo', simulado_vencendo: 'Simulado chegando'
+  simulado_atrasado: 'Simulado atrasado', treinamento_vencendo: 'Treinamento vencendo', simulado_vencendo: 'Simulado chegando',
+  // Produtos químicos
+  sem_fds: 'Sem FDS', classificacao_incompleta: 'Classificação GHS incompleta', fds_revisao_antiga: 'FDS com mais de 5 anos', fds_revisao_chegando: 'FDS chegando a 5 anos'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -270,6 +272,20 @@ RELATORIOS.brigada = {
     { titulo: 'Brigadista', largura: 130, valor: (i) => i.funcionario || '' },
     { titulo: 'Detalhe', largura: 192, valor: (i) => i.detalhe || '' },
     { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
+  ]
+};
+
+RELATORIOS.produtos_quimicos = {
+  titulo: 'Produtos químicos — FDS e classificação (NR-26)',
+  modulo: MODULOS.produtos_quimicos,
+  colunas: [
+    { titulo: 'Filial', largura: 100, valor: (i) => i.filial },
+    { titulo: 'Produto', largura: 140, valor: (i) => i.produto },
+    { titulo: 'Fabricante', largura: 100, valor: (i) => i.fabricante || '' },
+    { titulo: 'Local', largura: 120, valor: (i) => i.local },
+    { titulo: 'Situação', largura: 120, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Detalhe', largura: 112, valor: (i) => i.detalhe || '' },
+    { titulo: 'Revisar até', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };
 

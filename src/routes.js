@@ -39,6 +39,7 @@ const LaudoController = require('./controllers/LaudoController');
 const Nr13Controller = require('./controllers/Nr13Controller');
 const ChecklistController = require('./controllers/ChecklistController');
 const BrigadaController = require('./controllers/BrigadaController');
+const ProdutoQuimicoController = require('./controllers/ProdutoQuimicoController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -54,6 +55,8 @@ routes.post('/auth/login', AuthController.login);
 routes.post('/auth/esqueci', AuthController.esqueciSenha);
 routes.post('/auth/redefinir', AuthController.redefinirSenha);
 routes.get('/verificar/:codigo', VerificacaoController.verificar);
+routes.get('/fds/:codigo', ProdutoQuimicoController.publico);             // QR do local de uso/armazenamento
+routes.get('/fds/:codigo/pdf', ProdutoQuimicoController.publicoPdf);
 
 // Daqui para baixo, tudo exige "Authorization: Bearer <token>".
 // Sem perfil explícito = qualquer usuário logado (somente leitura, filtrada pelas suas filiais).
@@ -398,6 +401,19 @@ routes.post('/brigada-membros/:id/saida', gestao, BrigadaController.saida);
 routes.post('/brigadas/:id/simulados', operacao, BrigadaController.simulado);
 routes.post('/brigada-simulados/:id/anular', gestao, BrigadaController.anular);
 routes.get('/brigada-simulados/:id/arquivo', BrigadaController.arquivoSimulado);
+
+// Produtos químicos (NR-26): catálogo com classificação GHS, FDS e locais por filial
+routes.get('/produtos-quimicos', ProdutoQuimicoController.index);
+routes.get('/produtos-quimicos/pendencias', ProdutoQuimicoController.pendencias);
+routes.get('/produtos-quimicos/locais', ProdutoQuimicoController.locais);
+routes.post('/produtos-quimicos/locais', operacao, ProdutoQuimicoController.criarLocal);
+routes.put('/produtos-quimicos/locais/:id', operacao, ProdutoQuimicoController.alterarLocal);
+routes.post('/produtos-quimicos', gestao, ProdutoQuimicoController.create);
+routes.get('/produtos-quimicos/:id', ProdutoQuimicoController.show);
+routes.put('/produtos-quimicos/:id', gestao, ProdutoQuimicoController.update);
+routes.post('/produtos-quimicos/:id/fds', operacao, ProdutoQuimicoController.incluirFds);
+routes.post('/produto-fds/:id/anular', gestao, ProdutoQuimicoController.anularFds);
+routes.get('/produto-fds/:id/arquivo', ProdutoQuimicoController.arquivoFds);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

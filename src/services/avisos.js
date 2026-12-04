@@ -18,6 +18,7 @@ const { situacaoLaudos } = require('./laudos');
 const { situacaoNr13, TIPOS: TIPOS_NR13 } = require('./nr13');
 const { situacaoChecklists } = require('./checklists');
 const { situacaoBrigada } = require('./brigada');
+const { situacaoProdutos } = require('./produtosQuimicos');
 
 const COMO_MATRIZ = { usuario: { perfil: 'admin', filiais: null } }; // os avisos olham todas as filiais
 const MANUTENCOES = { recarga: 'Recarga', teste_hidrostatico: 'Teste hidrostático', manutencao: 'Manutenção' };
@@ -130,6 +131,14 @@ async function montarAvisos(db, { dataHoje = hoje() } = {}) {
     if (!['simulado_atrasado', 'simulado_vencendo', 'brigadista_sem_treinamento', 'treinamento_vencendo'].includes(b.situacao) || !b.vencimento) continue;
     const quem = b.funcionario ? `brigadista ${b.funcionario}: ` : 'simulado: ';
     add({ modulo: 'Brigada', filial_id: b.filial_id, filial: b.filial, data: b.vencimento, descricao: `Prédio ${b.predio} — ${quem}${b.detalhe}` });
+  }
+
+  // Produtos químicos: FDS chegando a 5 anos (um aviso por produto e filial)
+  const fdsVistas = new Set();
+  for (const p of await situacaoProdutos(db, COMO_MATRIZ, {}, { dias })) {
+    if (!['fds_revisao_antiga', 'fds_revisao_chegando'].includes(p.situacao) || fdsVistas.has(`${p.filial_id}:${p.produto_id}`)) continue;
+    fdsVistas.add(`${p.filial_id}:${p.produto_id}`);
+    add({ modulo: 'Produtos químicos', filial_id: p.filial_id, filial: p.filial, data: p.vencimento, descricao: `${p.produto}${p.fabricante ? ` (${p.fabricante})` : ''} — ${p.detalhe}: pedir a revisão atual ao fornecedor` });
   }
 
   // Plano de ação: abertas com prazo até a data-limite (o responsável também recebe as suas)

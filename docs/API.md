@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 288 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 301 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -35,6 +35,8 @@ São 288 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/auth/esqueci` | público |  |
 | POST | `/api/auth/redefinir` | público |  |
 | GET | `/api/verificar/:codigo` | público |  |
+| GET | `/api/fds/:codigo` | público | QR do local de uso/armazenamento |
+| GET | `/api/fds/:codigo/pdf` | público |  |
 
 ## Conta logada
 
@@ -441,6 +443,22 @@ São 288 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/brigadas/:id/simulados` | admin, gestor, tecnico |  |
 | POST | `/api/brigada-simulados/:id/anular` | admin, gestor |  |
 | GET | `/api/brigada-simulados/:id/arquivo` | qualquer perfil logado |  |
+
+## Produtos químicos (NR-26): catálogo com classificação GHS, FDS e locais por filial
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/produtos-quimicos` | qualquer perfil logado |  |
+| GET | `/api/produtos-quimicos/pendencias` | qualquer perfil logado |  |
+| GET | `/api/produtos-quimicos/locais` | qualquer perfil logado |  |
+| POST | `/api/produtos-quimicos/locais` | admin, gestor, tecnico |  |
+| PUT | `/api/produtos-quimicos/locais/:id` | admin, gestor, tecnico |  |
+| POST | `/api/produtos-quimicos` | admin, gestor |  |
+| GET | `/api/produtos-quimicos/:id` | qualquer perfil logado |  |
+| PUT | `/api/produtos-quimicos/:id` | admin, gestor |  |
+| POST | `/api/produtos-quimicos/:id/fds` | admin, gestor, tecnico |  |
+| POST | `/api/produto-fds/:id/anular` | admin, gestor |  |
+| GET | `/api/produto-fds/:id/arquivo` | qualquer perfil logado |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 

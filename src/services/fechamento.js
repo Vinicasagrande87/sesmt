@@ -47,6 +47,9 @@ const FONTES = {
   checklist_inspecao_anulacoes: { quando: 'created_at', filial: '(select i.filial_id from checklist_inspecoes i where i.id = t.inspecao_id)' },
   brigada_simulados: { quando: 'created_at', filial: 't.filial_id' },
   brigada_simulado_anulacoes: { quando: 'created_at', filial: '(select s.filial_id from brigada_simulados s where s.id = t.simulado_id)' },
+  // FDS é do catálogo do grupo: entra no fechamento das filiais que já usavam o produto quando foi lançada
+  produto_fds: { quando: 'created_at', filiais: 'select l.filial_id from produto_locais l where l.produto_id = t.produto_id and l.created_at <= t.created_at' },
+  produto_fds_anulacoes: { quando: 'created_at', filiais: 'select l.filial_id from produto_fds d join produto_locais l on l.produto_id = d.produto_id where d.id = t.fds_id and l.created_at <= t.created_at' },
   cats: { quando: 'created_at', filial: 't.filial_id' },
   cat_anulacoes: { quando: 'created_at', filial: '(select c.filial_id from cats c where c.id = t.cat_id)' },
   ocorrencia_testemunhas: { quando: 'created_at', filial: '(select o.filial_id from ocorrencias o where o.id = t.ocorrencia_id)' },
