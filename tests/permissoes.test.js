@@ -68,7 +68,8 @@ test('conferência: aponta cada problema de cada pessoa antes de emitir', async 
   assert.ok(de('Ana').treinamentos[0].vencimento);
   assert.match(de('Bruno').problemas.join(), /NR-35 vencido/);
   assert.match(de('Carla').problemas.join(), /sem ASO/);
-  assert.match(de('Diego').problemas.join(), /restrição/);
+  assert.equal(de('Diego').ok, true, 'apto com restrição não bloqueia');
+  assert.match(de('Diego').avisos.join(), /ASO apto com restrição: Evitar esforço físico intenso/);
 });
 
 test('emissão: validações, recusa de quem não pode (registrada) e conferência guardada', async () => {

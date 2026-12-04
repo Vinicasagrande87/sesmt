@@ -76,7 +76,9 @@ module.exports = {
   async create(req, res) {
     const b = req.body || {};
     const minimo = inteiro(b.minimo_brigadistas, 'minimo_brigadistas', { min: 1, max: 1000, obrigatorio: true });
-    const meses = inteiro(b.simulado_meses, 'simulado_meses', { min: 1, max: 24 }) || 12;
+    // Padrão de 12 meses: IT 17/2025 do CBPMESP, 4.7.3.1 (no mínimo um simulado a cada 12 meses, com toda a população).
+    // A RT CBMRS nº 15 não fixa periodicidade; onde a norma estadual pedir menos (ex.: 6 meses), ajustar por brigada.
+    const meses = inteiro(b.simulado_meses, 'simulado_meses', { min: 1, max: 12 }) || 12;
     if (b.inicio !== undefined && (!dataValida(b.inicio) || b.inicio > hoje())) throw new ErroDeNegocio(400, 'inicio inválido ou futuro');
     const nova = await knex.transaction(async (trx) => {
       const p = idValido(b.predio_id) && await trx('predios').where({ id: Number(b.predio_id) }).first('id', 'filial_id');
@@ -101,7 +103,7 @@ module.exports = {
       const atual = await brigadaNoEscopo(trx, req, req.params.id, { travar: true });
       const d = {};
       if (b.minimo_brigadistas !== undefined) d.minimo_brigadistas = inteiro(b.minimo_brigadistas, 'minimo_brigadistas', { min: 1, max: 1000, obrigatorio: true });
-      if (b.simulado_meses !== undefined) d.simulado_meses = inteiro(b.simulado_meses, 'simulado_meses', { min: 1, max: 24, obrigatorio: true });
+      if (b.simulado_meses !== undefined) d.simulado_meses = inteiro(b.simulado_meses, 'simulado_meses', { min: 1, max: 12, obrigatorio: true });
       if (b.treinamento_id !== undefined) d.treinamento_id = await treinamentoValido(trx, b.treinamento_id);
       if (b.plano_emergencia) d.plano_emergencia_arquivo_id = (await pdf(trx, req, b.plano_emergencia, atual.filial_id)).id;
       if (!Object.keys(d).length) throw new ErroDeNegocio(400, 'Nada para alterar');

@@ -127,13 +127,14 @@ async function conferirFuncionarios(db, tipo, participantes, dataFim) {
     .select('c.id', 'c.funcionario_id', 'c.treinamento_id', 'c.data_realizacao', 'c.data_vencimento') : [];
   const asos = ids.length ? await db('asos as a').leftJoin('aso_anulacoes as n', 'n.aso_id', 'a.id').whereIn('a.funcionario_id', ids).whereNull('n.id')
     .whereNot('a.tipo', 'demissional').orderBy([{ column: 'a.data_exame', order: 'desc' }, { column: 'a.id', order: 'desc' }])
-    .select('a.id', 'a.funcionario_id', 'a.data_exame', 'a.resultado', 'a.data_vencimento') : [];
+    .select('a.id', 'a.funcionario_id', 'a.data_exame', 'a.resultado', 'a.data_vencimento', 'a.restricoes') : [];
 
   const valido = (c) => !c.data_vencimento || c.data_vencimento >= dataFim;
   const melhor = (lista) => lista.sort((a, b) => String(b.data_vencimento || '9999').localeCompare(String(a.data_vencimento || '9999')))[0];
 
   return participantes.map(({ funcionario: f, papel }) => {
     const problemas = [];
+    const avisos = []; // não impedem a liberação: só informam
     const treinamentos = [];
     if (f.status !== 'Ativo') problemas.push(`funcionário ${String(f.status).toLowerCase()}`);
     const configurados = exigencias.filter((e) => e.papel === papel);
@@ -157,11 +158,12 @@ async function conferirFuncionarios(db, tipo, participantes, dataFim) {
     const aso = asos.find((a) => a.funcionario_id === f.id);
     if (!aso) problemas.push('sem ASO');
     else if (aso.resultado === 'inapto') problemas.push('ASO inapto');
-    else if (aso.resultado === 'apto_restricao') problemas.push('ASO apto com restrição (avaliar com o médico antes de liberar)');
     else if (aso.data_vencimento && aso.data_vencimento < dataFim) problemas.push(`ASO vencido em ${aso.data_vencimento.split('-').reverse().join('/')}`);
+    // Apto com restrição não bloqueia: a restrição do médico aparece para quem libera a PT
+    if (aso && aso.resultado === 'apto_restricao') avisos.push(`ASO apto com restrição: ${aso.restricoes || 'ver o ASO'}`);
     return {
-      funcionario_id: f.id, funcionario: f.nome, matricula: f.matricula, papel, ok: !problemas.length, problemas,
-      conferencia: { em: new Date().toISOString(), valido_ate: dataFim, treinamentos, aso: aso ? { id: aso.id, data_exame: aso.data_exame, resultado: aso.resultado, vencimento: aso.data_vencimento } : null }
+      funcionario_id: f.id, funcionario: f.nome, matricula: f.matricula, papel, ok: !problemas.length, problemas, avisos,
+      conferencia: { em: new Date().toISOString(), valido_ate: dataFim, treinamentos, aso: aso ? { id: aso.id, data_exame: aso.data_exame, resultado: aso.resultado, vencimento: aso.data_vencimento, restricoes: aso.restricoes || null } : null }
     };
   });
 }

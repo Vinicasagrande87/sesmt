@@ -29,18 +29,18 @@ before(async () => {
   await amb.criarUsuarioNoBanco({ nome: 'Matriz', email: 'admin@exemplo.com', senha: 'senha-admin', perfil: 'admin' });
   tk.admin = await amb.login('admin@exemplo.com', 'senha-admin');
   const filial = async (nome, cnpj, grau) => (await api('POST', '/filiais', { token: tk.admin, body: { nome, cnpj, uf: 'RS', cidade: 'Guaíba', bairro: 'Centro', ...(grau ? { grau_risco: grau } : {}) } })).body.id;
-  ids.filA = await filial('Campus Exemplo', '11222333000181', 2);
+  ids.filA = await filial('Campus Exemplo', '11222333000181', 3);
   ids.filB = await filial('Colégio Exemplo', '11444777000161', 1);
   ids.filC = await filial('Polo Exemplo', '11222333000262');
   ids.setorA = (await api('POST', '/setores', { token: tk.admin, body: { filial_id: ids.filA, nome: 'Administrativo' } })).body.id;
   ids.setorB = (await api('POST', '/setores', { token: tk.admin, body: { filial_id: ids.filB, nome: 'Administrativo' } })).body.id;
   ids.funcao = (await api('POST', '/funcoes', { token: tk.admin, body: { nome: 'Assistente' } })).body.id;
-  ids.nr5 = (await api('POST', '/treinamentos', { token: tk.admin, body: { nome_treinamento: 'CIPA', nr_referencia: 'NR-05', carga_horaria: 12, validade_meses: 0 } })).body.id;
+  ids.nr5 = (await api('POST', '/treinamentos', { token: tk.admin, body: { nome_treinamento: 'CIPA', nr_referencia: 'NR-05', carga_horaria: 16, validade_meses: 0 } })).body.id;
   for (const [nome, perfil, filiais] of [['gestorA', 'gestor', [ids.filA]], ['tecA', 'tecnico', [ids.filA]], ['gestorB', 'gestor', [ids.filB]], ['consultaA', 'consulta', [ids.filA]]]) {
     await api('POST', '/usuarios', { token: tk.admin, body: { nome: `Usuário ${nome}`, email: `${nome}@exemplo.com`, senha: 'senha1234', perfil, filiais } });
     tk[nome] = await amb.login(`${nome}@exemplo.com`, 'senha1234');
   }
-  // 22 empregados no Campus (GR 2: 1 titular e 1 suplente) e 3 no Colégio (GR 1: designado)
+  // 22 empregados no Campus (GR 3: 1 titular e 1 suplente) e 3 no Colégio (GR 1: designado)
   for (let i = 0; i < 25; i++) {
     const noA = i < 22;
     const r = await api('POST', '/funcionarios', { token: tk.admin, body: {
@@ -54,7 +54,11 @@ before(async () => {
 after(async () => { if (amb) await amb.encerrar(); });
 
 test('dimensionamento pelo Quadro I da NR-5', async () => {
-  assert.deepEqual(dimensionar(2, 22), { tipo: 'cipa', efetivos: 1, suplentes: 1, carga_horaria: 12 });
+  // Quadro I oficial: grau 2 só tem CIPA a partir de 51 empregados; grau 3, a partir de 20
+  assert.equal(dimensionar(2, 22).tipo, 'designado');
+  assert.deepEqual(dimensionar(2, 60), { tipo: 'cipa', efetivos: 1, suplentes: 1, carga_horaria: 12 });
+  assert.deepEqual(dimensionar(3, 22), { tipo: 'cipa', efetivos: 1, suplentes: 1, carga_horaria: 16 });
+  assert.deepEqual(dimensionar(3, 130), { tipo: 'cipa', efetivos: 3, suplentes: 2, carga_horaria: 16 });
   assert.equal(dimensionar(1, 3).tipo, 'designado');
   assert.equal(dimensionar(3, 0).tipo, 'nenhum');
   assert.equal(dimensionar(4, 12500).efetivos, 15, 'acima de 10.000: +2 a cada 2.500 no grau 4');
@@ -75,7 +79,7 @@ test('mandato: gestão abre, dimensionamento gravado, sem sobreposição', async
   ids.mandato = r.body.id;
   assert.equal(r.body.fim, somarDias(somarMeses(INICIO, 12), -1));
   assert.equal(r.body.efetivos_exigidos, 1);
-  assert.equal(r.body.carga_treinamento, 12);
+  assert.equal(r.body.carga_treinamento, 16);
   assert.equal((await abrir(tk.gestorA, { filial_id: ids.filA, inicio: HOJE })).status, 409, 'sobrepõe');
   // Dois mandatos anteriores (histórico) para testar o limite de reeleição
   ids.ant1 = (await abrir(tk.admin, { filial_id: ids.filA, inicio: somarMeses(INICIO, -12), fim: somarDias(INICIO, -1) })).body.id;
@@ -134,10 +138,10 @@ test('membros, cargos, treinamento e reunião mensal', async () => {
   assert.ok(previa.itens.some((i) => i.modulo === 'CIPA' && i.descricao.includes('reunião ordinária')));
 
   const cert = (f, carga) => api('POST', '/certificados', { token: tk.tecA, body: { funcionario_id: f, treinamento_id: ids.nr5, data_realizacao: somarDias(INICIO, -5), instituicao: 'SESMT', carga_horaria: carga, arquivo: pdf() } });
-  for (const i of [1, 3, 10]) await cert(ids.A[i], 12);
+  for (const i of [1, 3, 10]) await cert(ids.A[i], 16);
   await cert(ids.A[11], 8);
   p = await pend();
-  assert.deepEqual(p.itens.filter((i) => i.situacao === 'membro_sem_treinamento').map((i) => i.membro), ['Pessoa 11'], '8 h não bastam no grau de risco 2');
+  assert.deepEqual(p.itens.filter((i) => i.situacao === 'membro_sem_treinamento').map((i) => i.membro), ['Pessoa 11'], '8 h não bastam no grau de risco 3');
 
   const presentes = m.membros.map((x) => x.id);
   assert.equal((await api('POST', `/cipa/mandatos/${ids.mandato}/reunioes`, { token: tk.tecA, body: { tipo: 'ordinaria', data: HOJE, pauta: 'x', ata: 'y', presentes: [99999] } })).status, 400);

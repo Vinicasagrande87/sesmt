@@ -216,7 +216,7 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - eletricidade (NR-10): checklist com a sequência de desenergização do item 10.5.1.
 - **O sistema recusa quem não pode executar:**
   - treinamento faltando ou vencido até o fim do trabalho (pela NR do tipo, ou pelos cursos que a matriz definir para cada papel);
-  - ASO faltando, vencido, inapto ou apto com restrição;
+  - ASO faltando, vencido ou inapto (apto com restrição não bloqueia: a restrição do médico aparece como aviso);
   - item do checklist não atendido.
 
   A resposta lista o problema de cada pessoa, e a tentativa recusada fica na auditoria. A conferência aprovada fica guardada na permissão.
@@ -233,12 +233,11 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 - **Empresa contratada única no grupo**, pelo CNPJ: o sistema avisa se ela já existe. **Contratos por filial**, com objeto, vigência, fiscal e **treinamentos exigidos** de quem trabalha naquele contrato.
 - **Trabalhadores da contratada** (CPF único, mascarado para o perfil consulta), alocados nos contratos.
 - **Documentos com validade, só por inclusão** (corrige-se anulando):
-  - da empresa: PGR e PCMSO;
+  - da empresa: PGR e PCMSO (podem ser anexados, mas não são cobrados);
   - do trabalhador: ASO (só o resultado e a validade, com o arquivo só para saúde/admin), integração de segurança (12 meses por padrão) e treinamentos, pelo catálogo ou pela NR.
 - **Consulta de acesso pelo CPF** (portaria): "liberado / não liberado" na filial, com os motivos. Cada consulta fica registrada.
 - **Permissão de trabalho aceita terceirizado**, com a mesma conferência:
   - contrato ativo na filial com ele alocado;
-  - PGR e PCMSO da empresa;
   - ASO, integração e o treinamento da NR do tipo de permissão;
   - a ciência é registrada pela equipe de SST no local.
 - **Integrações:** pendências com "como estava em", módulo no semáforo, relatório, avisos semanais e fechamento mensal.
@@ -339,7 +338,7 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 - **Integrações:** pendências com "como estava em", semáforo, relatório, avisos e fechamento mensal.
 
 ### Brigada de incêndio e simulados
-- **Brigada por prédio:** mínimo de brigadistas (do projeto aprovado), treinamento exigido do catálogo, periodicidade dos simulados (padrão 12 meses) e plano de emergência em PDF.
+- **Brigada por prédio:** mínimo de brigadistas (do projeto aprovado), treinamento exigido do catálogo, periodicidade dos simulados (padrão de 12 meses, o máximo da IT 17/2025 de SP; menor se a norma estadual exigir) e plano de emergência em PDF.
 - **Membros:** funcionários da filial com função (brigadista, líder, chefe, coordenador) e período. A saída fica registrada com o motivo.
 - **Simulados:** cenário, participantes (só quem era da brigada na data), população envolvida, tempo de abandono (obrigatório no completo), pontos de melhoria e ata. Só aceita inclusão: simulado errado é anulado. Pontos de melhoria viram ação com a origem `simulado`.
 - **Situação:**

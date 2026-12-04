@@ -79,11 +79,11 @@ test('contrato por filial, trabalhadores e alocação', async () => {
 test('documentos, pendências e consulta de acesso pelo CPF', async () => {
   const pend = async () => (await api('GET', `/terceiros/pendencias?filial_id=${ids.A}`, { token: tk.consultaA })).body;
   const antes = await pend();
-  assert.equal(antes.resumo.faltando, 5, 'PGR, PCMSO, ASO, integração e NR-35');
+  assert.equal(antes.resumo.faltando, 3, 'ASO, integração e NR-35 (PGR/PCMSO da empresa não são cobrados)');
   const acesso = async () => (await api('GET', `/terceiros/acesso?cpf=52998224725&filial_id=${ids.A}`, { token: tk.consultaA })).body;
   const negado = await acesso();
   assert.equal(negado.liberado, false);
-  assert.ok(negado.problemas.includes('sem PGR da contratada'));
+  assert.ok(!negado.problemas.some((p) => /PGR|PCMSO/.test(p)), 'PGR/PCMSO não bloqueiam');
   assert.equal((await api('GET', `/terceiros/acesso?cpf=52998224725&filial_id=${ids.B}`, { token: tk.consultaA })).status, 404);
 
   const doc = (body, token = tk.tecA) => api('POST', '/terceiros/documentos', { token, body: { arquivo: pdf(), data_documento: somarDias(HOJE, -10), ...body } });
@@ -96,10 +96,10 @@ test('documentos, pendências e consulta de acesso pelo CPF', async () => {
   assert.equal(aso.status, 201);
   const integ = await doc({ trabalhador_id: ids.paulo, tipo: 'integracao', descricao: 'Integração de SST do campus' });
   assert.equal(integ.body.data_vencimento, somarMeses(somarDias(HOJE, -10), 12), 'integração vale 12 meses por padrão');
-  assert.equal((await doc({ trabalhador_id: ids.paulo, tipo: 'treinamento', nr_referencia: 'NR 35', data_vencimento: somarDias(HOJE, 500) })).status, 201, 'vale pela NR, sem estar no catálogo');
+  assert.equal((await doc({ trabalhador_id: ids.paulo, tipo: 'treinamento', nr_referencia: 'NR 35', data_vencimento: somarDias(HOJE, 20) })).status, 201, 'vale pela NR, sem estar no catálogo');
 
   const depois = await pend();
-  assert.deepEqual(depois.itens.map((i) => `${i.exigencia}:${i.situacao}`), ['PCMSO da contratada:vencendo']);
+  assert.deepEqual(depois.itens.map((i) => `${i.tipo}:${i.situacao}`), ['treinamento:vencendo'], 'PGR/PCMSO anexados não entram nas pendências');
   const liberado = await acesso();
   assert.equal(liberado.liberado, true, JSON.stringify(liberado));
   assert.equal(liberado.empresa, 'Telhados Exemplo Ltda');
@@ -144,10 +144,10 @@ test('permissão de trabalho com terceirizado: mesma conferência, ciência regi
 
 test('integrações e encerramento do contrato', async () => {
   const painel = (await api('GET', `/painel/conformidade?filial_id=${ids.A}`, { token: tk.consultaA })).body.filiais[0];
-  assert.equal(painel.modulos.terceiros.cor, 'amarelo', 'PCMSO vencendo');
+  assert.equal(painel.modulos.terceiros.cor, 'amarelo', 'NR-35 do terceirizado vencendo');
   assert.equal((await fetch(`${amb.base}/relatorios/terceiros?todas=true&formato=xlsx`, { headers: { Authorization: `Bearer ${tk.gestorA}` } })).status, 200);
   const previa = (await api('GET', '/avisos/previa', { token: tk.admin })).body;
-  assert.ok(previa.itens.some((i) => i.modulo === 'Terceirizada' && i.descricao.includes('PCMSO')));
+  assert.ok(previa.itens.some((i) => i.modulo === 'Terceirizada'));
 
   assert.equal((await api('POST', `/terceiros/contratos/${ids.contrato}/encerrar`, { token: tk.tecA, body: { motivo: 'Fim da obra' } })).status, 403);
   assert.equal((await api('POST', `/terceiros/contratos/${ids.contrato}/encerrar`, { token: tk.gestorA, body: { motivo: 'Fim da obra' } })).status, 200);

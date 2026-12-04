@@ -4,12 +4,12 @@ const { hoje, somarDias, somarMeses, diasEntre } = require('../utils/datas');
 const { noEscopo } = require('../utils/escopo');
 const { funcionariosNaData } = require('./historico');
 
-// NR-5, Quadro I — conferir com o texto vigente (Portaria MTP 422/2021). Faixas de empregados até:
+// NR-5, Quadro I (Portaria MTP 422/2021, texto atualizado de 2023; conferido no PDF oficial). Faixas de empregados até:
 const FAIXAS = [19, 29, 50, 80, 100, 120, 140, 300, 500, 1000, 2500, 5000, 10000];
 const QUADRO = {
   1: { efetivos: [0, 0, 0, 0, 1, 1, 1, 1, 2, 4, 5, 6, 8], suplentes: [0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 4, 5, 6], acima: [1, 1] },
-  2: { efetivos: [0, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 8, 10], suplentes: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 5, 6, 8], acima: [1, 1] },
-  3: { efetivos: [0, 1, 2, 2, 2, 3, 3, 4, 5, 6, 8, 10, 12], suplentes: [0, 1, 1, 1, 2, 2, 2, 3, 4, 4, 6, 8, 8], acima: [2, 2] },
+  2: { efetivos: [0, 0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10], suplentes: [0, 0, 0, 1, 1, 1, 1, 2, 3, 4, 5, 6, 8], acima: [1, 1] },
+  3: { efetivos: [0, 1, 1, 2, 2, 2, 3, 4, 5, 6, 8, 10, 12], suplentes: [0, 1, 1, 1, 1, 1, 2, 2, 4, 4, 6, 8, 8], acima: [2, 2] },
   4: { efetivos: [0, 1, 2, 3, 3, 4, 4, 4, 5, 6, 9, 11, 13], suplentes: [0, 1, 1, 2, 2, 2, 2, 3, 4, 5, 7, 8, 10], acima: [2, 2] }
 };
 // NR-5, 5.7.4: carga horária mínima do treinamento por grau de risco

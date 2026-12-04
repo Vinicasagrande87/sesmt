@@ -1,4 +1,4 @@
-// Regras das terceirizadas: o que se exige da empresa (PGR e PCMSO) e de cada trabalhador alocado (ASO apto,
+// Regras das terceirizadas: o que se exige de cada trabalhador alocado (ASO apto,
 // integração de segurança e os treinamentos do contrato), a situação de cada exigência (hoje ou numa data-base)
 // e a conferência de um trabalhador para entrar na filial ou numa permissão de trabalho.
 const { hoje, somarDias, fimDoDia } = require('../utils/datas');
@@ -6,7 +6,7 @@ const { ehAdmin } = require('../utils/escopo');
 
 const DOCS_EMPRESA = { pgr: 'PGR da contratada', pcmso: 'PCMSO da contratada', outro: 'Outro documento da empresa' };
 const DOCS_TRABALHADOR = { aso: 'ASO', integracao: 'Integração de segurança', treinamento: 'Treinamento', outro: 'Outro documento' };
-const EXIGIDOS_EMPRESA = ['pgr', 'pcmso'];
+const EXIGIDOS_EMPRESA = []; // PGR/PCMSO da contratada podem ser anexados, mas não são cobrados (decisão do usuário)
 const INTEGRACAO_MESES = 12;      // validade padrão da integração, quando o documento não traz
 const SITUACOES = ['faltando', 'inapto', 'vencido', 'vencendo', 'em_dia'];
 
