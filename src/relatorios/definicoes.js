@@ -38,7 +38,11 @@ const SITUACOES = {
   nao_obrigado: 'Não obrigada',
   // Laudos
   sem_ltcat: 'Sem LTCAT vigente', revisao_vencida: 'Revisão do laudo vencida', revisao_vencendo: 'Revisão do laudo chegando',
-  funcao_sem_avaliacao: 'Setor/função fora do LTCAT'
+  funcao_sem_avaliacao: 'Setor/função fora do LTCAT',
+  // NR-13
+  sem_inspecao_inicial: 'Sem inspeção inicial', extraordinaria_pendente: 'Inspeção extraordinária pendente', inspecao_vencida: 'Inspeção vencida',
+  sem_operador_treinado: 'Sem operador treinado', inspecao_vencendo: 'Inspeção vencendo', avaliacao_integridade_pendente: 'Avaliação de vida remanescente pendente',
+  prazo_nao_definido: 'Prazo de inspeção não definido'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -220,6 +224,20 @@ RELATORIOS.laudos = {
     { titulo: 'Situação', largura: 150, valor: (i) => comMarca(i) },
     { titulo: 'Detalhe', largura: 252, valor: (i) => i.detalhe || '' },
     { titulo: 'Revisão', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
+  ]
+};
+
+RELATORIOS.nr13 = {
+  titulo: 'NR-13 — caldeiras, vasos de pressão, tubulações e tanques',
+  modulo: MODULOS.nr13,
+  colunas: [
+    { titulo: 'Filial', largura: 110, valor: (i) => i.filial },
+    { titulo: 'Equipamento', largura: 100, valor: (i) => i.identificacao },
+    { titulo: 'Tipo', largura: 110, valor: (i) => ({ caldeira: 'Caldeira', vaso_pressao: 'Vaso de pressão', tubulacao: 'Tubulação', tanque: 'Tanque' }[i.tipo]) },
+    { titulo: 'Cat.', largura: 32, valor: (i) => i.categoria || '' },
+    { titulo: 'Situação', largura: 150, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Detalhe', largura: 190, valor: (i) => i.detalhe || '' },
+    { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };
 

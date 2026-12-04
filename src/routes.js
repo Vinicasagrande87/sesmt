@@ -36,6 +36,7 @@ const AvisoController = require('./controllers/AvisoController');
 const OpcaoController = require('./controllers/OpcaoController');
 const SesmtController = require('./controllers/SesmtController');
 const LaudoController = require('./controllers/LaudoController');
+const Nr13Controller = require('./controllers/Nr13Controller');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -357,6 +358,16 @@ routes.get('/laudos/:id', LaudoController.show);
 routes.get('/laudos/:id/arquivo', LaudoController.arquivo);
 routes.post('/laudos/:id/anular', gestao, LaudoController.anular);
 routes.get('/funcionarios/:id/adicionais', LaudoController.doFuncionario);
+
+// NR-13: caldeiras, vasos de pressão, tubulações e tanques, com inspeções de segurança e prazos (com e sem SPIE)
+routes.get('/nr13/equipamentos', Nr13Controller.index);
+routes.get('/nr13/pendencias', Nr13Controller.pendencias);
+routes.post('/nr13/equipamentos', operacao, Nr13Controller.create);
+routes.get('/nr13/equipamentos/:id', Nr13Controller.show);
+routes.put('/nr13/equipamentos/:id', operacao, Nr13Controller.update);
+routes.post('/nr13/equipamentos/:id/inspecoes', operacao, Nr13Controller.inspecao);
+routes.post('/nr13-inspecoes/:id/anular', gestao, Nr13Controller.anular);
+routes.get('/nr13-inspecoes/:id/arquivo', Nr13Controller.arquivo);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

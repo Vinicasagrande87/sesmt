@@ -15,6 +15,7 @@ const { situacaoAcoes } = require('./acoes');
 const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
 const { situacaoLaudos } = require('./laudos');
+const { situacaoNr13, TIPOS: TIPOS_NR13 } = require('./nr13');
 
 const COMO_MATRIZ = { usuario: { perfil: 'admin', filiais: null } }; // os avisos olham todas as filiais
 const MANUTENCOES = { recarga: 'Recarga', teste_hidrostatico: 'Teste hidrostático', manutencao: 'Manutenção' };
@@ -107,6 +108,12 @@ async function montarAvisos(db, { dataHoje = hoje() } = {}) {
   for (const l of await situacaoLaudos(db, COMO_MATRIZ, {}, { dias })) {
     if (!['revisao_vencida', 'revisao_vencendo'].includes(l.situacao)) continue;
     add({ modulo: 'Laudo', filial_id: l.filial_id, filial: l.filial, data: l.vencimento, descricao: `revisar o ${l.laudo}` });
+  }
+
+  // NR-13: inspeções de segurança vencendo ou vencidas
+  for (const q of await situacaoNr13(db, COMO_MATRIZ, {}, { dias })) {
+    if (!['inspecao_vencida', 'inspecao_vencendo'].includes(q.situacao) || !q.vencimento) continue;
+    add({ modulo: 'NR-13', filial_id: q.filial_id, filial: q.filial, data: q.vencimento, descricao: `${TIPOS_NR13[q.tipo]} ${q.identificacao}${q.categoria ? ` (categoria ${q.categoria})` : ''} — ${q.detalhe}` });
   }
 
   // Plano de ação: abertas com prazo até a data-limite (o responsável também recebe as suas)

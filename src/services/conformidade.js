@@ -12,6 +12,7 @@ const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
 const { situacaoSesmt } = require('./sesmt');
 const { situacaoLaudos } = require('./laudos');
+const { situacaoNr13 } = require('./nr13');
 
 const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
@@ -125,6 +126,16 @@ const MODULOS = {
     },
     chave: (i) => chaveLaudo(i),
     gravidade: (i) => (i.situacao === 'em_dia' ? null : ['sem_ltcat', 'revisao_vencida'].includes(i.situacao) ? 'vermelho' : 'amarelo')
+  },
+  // NR-13: cada equipamento ativo; inapto, sem inicial, extraordinária, vencida ou sem operador treinado = vermelho
+  nr13: {
+    nome: 'NR-13 (caldeiras, vasos, tubulações, tanques)',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoNr13(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `q${i.equipamento_id}` })) };
+    },
+    chave: (i) => `q${i.equipamento_id}`,
+    gravidade: (i) => (i.situacao === 'em_dia' ? null : ['inspecao_vencendo', 'avaliacao_integridade_pendente', 'prazo_nao_definido'].includes(i.situacao) ? 'amarelo' : 'vermelho')
   },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };

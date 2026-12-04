@@ -310,6 +310,24 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - há uma lista para a folha com quem recebe adicional ou tem aposentadoria especial.
 - **Pendências:** filial sem LTCAT, setor/função com empregados fora do LTCAT e revisão vencida ou chegando. Também entram no semáforo, no relatório, nos avisos, no fechamento mensal e no "como estava em".
 
+### NR-13: caldeiras, vasos de pressão, tubulações e tanques
+- **Categoria calculada** (Portaria MTP 1.846/2022):
+  - caldeira A (≥ 1.960 kPa) ou B (acima de 60 kPa);
+  - vaso de I a V pela Tabela 1 (classe do fluido × grupo de potencial de risco, P·V).
+- **Prazos máximos das inspeções de segurança**, com e sem SPIE da filial:
+  - caldeiras: 12 meses, ou 24 meses na categoria A se as válvulas forem testadas aos 12; 30 meses na B com SGC; 18 meses na de recuperação de álcalis; com SPIE, até 48 meses;
+  - vasos: exame externo e interno pela Tabela 2; com SPIE, o interno da categoria V fica a critério do PLH;
+  - tubulações: o prazo do vaso ou caldeira mais crítico interligado;
+  - tanques: o prazo do programa de inspeção.
+  O PLH pode antecipar a próxima data; vale a menor.
+- **Registro de segurança:** cada inspeção (inicial, periódica, extraordinária ou teste de válvulas) guarda o relatório em PDF, o PLH e o resultado. Só aceita inclusão: inspeção errada é anulada.
+- **Regras da operação:**
+  - resultado inapto tira o equipamento de operação;
+  - equipamento parado além do limite (caldeira 6 meses, vaso e tubulação 12, tanque 24) só volta com inspeção extraordinária;
+  - caldeira e vaso I/II exigem operador com o treinamento da NR-13 válido;
+  - caldeira com 25 anos precisa da avaliação de vida remanescente.
+- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal.
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -360,8 +378,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 8. ~~**Encadeamento por hash e fechamento mensal:** prova de que nada foi alterado depois~~ ✅ concluída
 9. ~~**SESMT (NR-4):** dimensionamento pelo Anexo II, modalidade por UF, equipe e registro no gov.br~~ ✅ concluída
 10. ~~**Laudos:** LTCAT, insalubridade e periculosidade, com os adicionais de cada funcionário~~ ✅ concluída
-11. Próximos módulos do backend: NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
-12. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+11. ~~**NR-13:** caldeiras, vasos de pressão, tubulações e tanques, com prazos de inspeção e operador treinado~~ ✅ concluída
+12. Próximos módulos do backend: inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+13. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -397,7 +416,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4) e laudos;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos e NR-13;
 - apaga tudo no fim.
 
 ## Principais rotas

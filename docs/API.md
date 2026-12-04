@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 256 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 264 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -394,6 +394,19 @@ São 256 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | GET | `/api/laudos/:id/arquivo` | qualquer perfil logado |  |
 | POST | `/api/laudos/:id/anular` | admin, gestor |  |
 | GET | `/api/funcionarios/:id/adicionais` | qualquer perfil logado |  |
+
+## NR-13: caldeiras, vasos de pressão, tubulações e tanques, com inspeções de segurança e prazos (com e sem SPIE)
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/nr13/equipamentos` | qualquer perfil logado |  |
+| GET | `/api/nr13/pendencias` | qualquer perfil logado |  |
+| POST | `/api/nr13/equipamentos` | admin, gestor, tecnico |  |
+| GET | `/api/nr13/equipamentos/:id` | qualquer perfil logado |  |
+| PUT | `/api/nr13/equipamentos/:id` | admin, gestor, tecnico |  |
+| POST | `/api/nr13/equipamentos/:id/inspecoes` | admin, gestor, tecnico |  |
+| POST | `/api/nr13-inspecoes/:id/anular` | admin, gestor |  |
+| GET | `/api/nr13-inspecoes/:id/arquivo` | qualquer perfil logado |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 
