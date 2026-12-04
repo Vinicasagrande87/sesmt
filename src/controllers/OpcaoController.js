@@ -17,6 +17,7 @@ const terceiros = require('../services/terceiros');
 const sesmt = require('../services/sesmt');
 const laudos = require('../services/laudos');
 const nr13 = require('../services/nr13');
+const checklists = require('../services/checklists');
 const { RELATORIOS, SITUACOES, CORES } = require('../relatorios/definicoes');
 
 const ROTULOS_PERFIL = {
@@ -78,6 +79,7 @@ function montarOpcoes() {
       situacoes: comRotulos(laudos.SITUACOES)
     },
     nr13: { tipos: nr13.TIPOS, tipos_inspecao: nr13.TIPOS_INSPECAO, resultados: nr13.RESULTADOS, classes_fluido: nr13.CLASSES_FLUIDO, situacoes: comRotulos(nr13.SITUACOES) },
+    checklists: { respostas: checklists.RESPOSTAS, situacoes: comRotulos(checklists.SITUACOES) },
     sesmt: { funcoes: sesmt.FUNCOES, modalidades: sesmt.MODALIDADES, portes: sesmt.PORTES, situacoes: comRotulos(sesmt.SITUACOES) },
     relatorios: Object.fromEntries(Object.entries(RELATORIOS).map(([k, v]) => [k, v.titulo])),
     conformidade: { modulos: Object.fromEntries(Object.entries(conformidade.MODULOS).map(([k, v]) => [k, v.nome])), cores: CORES },

@@ -328,6 +328,16 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - caldeira com 25 anos precisa da avaliação de vida remanescente.
 - **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal.
 
+### Inspeções configuráveis (checklists)
+- **Modelos:** a lista de itens é montada pelo usuário, cada item pode ser crítico e ter orientação. Modelo global é da matriz; modelo da filial é da gestão. Mudar os itens cria uma nova versão.
+- **Rotinas:** modelo + local (setor ou prédio, opcional) + periodicidade + responsável.
+- **Inspeção:** todos os itens respondidos (conforme, não conforme, não se aplica). Não conformidade exige descrição e aceita foto. Guarda a cópia do checklist daquela versão, a impressão digital do conteúdo e um código de verificação pública. Só aceita inclusão: inspeção errada é anulada. Também há inspeção avulsa, sem rotina.
+- **Situação:**
+  - rotina atrasada é vermelho; vencendo (até 1/4 da periodicidade) é amarelo;
+  - não conformidade sem ação no plano de ação: vermelho se o item for crítico, amarelo se não for.
+- **Plano de ação:** a ação é aberta com a origem `inspecao` e a pendência some.
+- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos e fechamento mensal.
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -379,8 +389,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 9. ~~**SESMT (NR-4):** dimensionamento pelo Anexo II, modalidade por UF, equipe e registro no gov.br~~ ✅ concluída
 10. ~~**Laudos:** LTCAT, insalubridade e periculosidade, com os adicionais de cada funcionário~~ ✅ concluída
 11. ~~**NR-13:** caldeiras, vasos de pressão, tubulações e tanques, com prazos de inspeção e operador treinado~~ ✅ concluída
-12. Próximos módulos do backend: inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
-13. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+12. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
+13. Próximos módulos do backend: brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+14. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -416,7 +427,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos e NR-13;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13 e inspeções configuráveis;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -542,6 +553,9 @@ Para o front:
 | POST | `/dds/:id/presencas`, `/dds/:id/presencas/manual` | Presença pelo crachá + PIN no dia / manual pela gestão |
 | GET/PUT | `/dds/metas` | Meta de frequência opcional por setor ou filial |
 | GET | `/dds/indicadores`, `/dds/pendencias` | Participação do mês / situação das metas (se houver) |
+| GET/POST/PUT | `/inspecoes/modelos`, `/inspecoes/rotinas` | Checklists (globais ou da filial, com versão) e rotinas por local |
+| GET/POST | `/inspecoes` | Inspeções feitas (+ `/:id`, `/:id/anular`, `/:id/fotos/:item`) |
+| GET | `/inspecoes/pendencias` | Rotinas atrasadas e não conformidades sem ação |
 
 Todas as rotas, exceto `/ping` e `/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`.
 

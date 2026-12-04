@@ -122,6 +122,23 @@ async function inspecaoIncendio(codigo) {
   };
 }
 
+// Inspeção de checklist: o que foi inspecionado, quando, o resultado e a impressão digital do conteúdo
+async function inspecaoChecklist(codigo) {
+  const i = await knex('checklist_inspecoes as i')
+    .join('filiais as fi', 'fi.id', 'i.filial_id')
+    .join('usuarios as u', 'u.id', 'i.inspetor_id')
+    .leftJoin('checklist_inspecao_anulacoes as a', 'a.inspecao_id', 'i.id')
+    .where('i.codigo_verificacao', codigo)
+    .first('i.data', 'i.data_hora', 'i.modelo_nome', 'i.modelo_versao', 'i.local_descricao', 'i.itens', 'i.nao_conformidades', 'i.criticas',
+      'i.hash_conteudo', 'fi.nome as filial', 'u.nome as inspetor', 'a.created_at as anulada_em');
+  if (!i) return null;
+  return {
+    tipo: 'inspecao_checklist', data: i.data, data_hora: i.data_hora, checklist: `${i.modelo_nome} (versão ${i.modelo_versao})`, local: i.local_descricao,
+    filial: i.filial, itens: i.itens.length, nao_conformidades: i.nao_conformidades, criticas: i.criticas, inspetor: iniciais(i.inspetor),
+    hash_conteudo: i.hash_conteudo, anulada: !!i.anulada_em
+  };
+}
+
 // Relatório emitido: só o resumo (contagens), nunca a lista de pessoas
 async function relatorio(codigo) {
   const r = await knex('relatorios_emitidos as r').join('usuarios as u', 'u.id', 'r.emitido_por')
@@ -210,7 +227,8 @@ module.exports = {
     const codigo = String(req.params.codigo || '').toUpperCase();
     if (!/^[A-Z0-9]{8}$/.test(codigo)) return res.status(404).json({ valida: false });
     const achado = (await entrega(codigo)) || (await presenca(codigo)) || (await certificado(codigo)) || (await cienciaOs(codigo)) ||
-      (await inspecaoIncendio(codigo)) || (await relatorio(codigo)) || (await fechamento(codigo)) || (await permissaoTrabalho(codigo)) || (await presencaDds(codigo));
+      (await inspecaoIncendio(codigo)) || (await relatorio(codigo)) || (await fechamento(codigo)) || (await permissaoTrabalho(codigo)) || (await presencaDds(codigo)) ||
+      (await inspecaoChecklist(codigo));
     if (!achado) return res.status(404).json({ valida: false });
     return res.json({ valida: true, codigo, ...achado });
   }

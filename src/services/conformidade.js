@@ -13,6 +13,7 @@ const { situacaoCipa } = require('./cipa');
 const { situacaoSesmt } = require('./sesmt');
 const { situacaoLaudos } = require('./laudos');
 const { situacaoNr13 } = require('./nr13');
+const { situacaoChecklists } = require('./checklists');
 
 const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
@@ -136,6 +137,16 @@ const MODULOS = {
     },
     chave: (i) => `q${i.equipamento_id}`,
     gravidade: (i) => (i.situacao === 'em_dia' ? null : ['inspecao_vencendo', 'avaliacao_integridade_pendente', 'prazo_nao_definido'].includes(i.situacao) ? 'amarelo' : 'vermelho')
+  },
+  // Inspeções configuráveis: rotina atrasada ou não conformidade crítica sem ação = vermelho
+  checklists: {
+    nome: 'Inspeções (checklists)',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoChecklists(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: i.rotina_id ? `r${i.rotina_id}` : `i${i.inspecao_id}` })) };
+    },
+    chave: (i) => (i.rotina_id ? `r${i.rotina_id}` : `i${i.inspecao_id}`),
+    gravidade: (i) => (i.situacao === 'em_dia' ? null : i.situacao === 'atrasada' || (i.situacao === 'nao_conformidade_sem_acao' && i.criticas > 0) ? 'vermelho' : 'amarelo')
   },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };

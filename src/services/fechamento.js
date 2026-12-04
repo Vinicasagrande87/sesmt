@@ -43,6 +43,8 @@ const FONTES = {
   laudo_anulacoes: { quando: 'created_at', filial: '(select l.filial_id from laudos l where l.id = t.laudo_id)' },
   nr13_inspecoes: { quando: 'created_at', filial: 't.filial_id' },
   nr13_inspecao_anulacoes: { quando: 'created_at', filial: '(select i.filial_id from nr13_inspecoes i where i.id = t.inspecao_id)' },
+  checklist_inspecoes: { quando: 'created_at', filial: 't.filial_id' },
+  checklist_inspecao_anulacoes: { quando: 'created_at', filial: '(select i.filial_id from checklist_inspecoes i where i.id = t.inspecao_id)' },
   cats: { quando: 'created_at', filial: 't.filial_id' },
   cat_anulacoes: { quando: 'created_at', filial: '(select c.filial_id from cats c where c.id = t.cat_id)' },
   ocorrencia_testemunhas: { quando: 'created_at', filial: '(select o.filial_id from ocorrencias o where o.id = t.ocorrencia_id)' },

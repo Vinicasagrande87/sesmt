@@ -37,6 +37,7 @@ const OpcaoController = require('./controllers/OpcaoController');
 const SesmtController = require('./controllers/SesmtController');
 const LaudoController = require('./controllers/LaudoController');
 const Nr13Controller = require('./controllers/Nr13Controller');
+const ChecklistController = require('./controllers/ChecklistController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -368,6 +369,21 @@ routes.put('/nr13/equipamentos/:id', operacao, Nr13Controller.update);
 routes.post('/nr13/equipamentos/:id/inspecoes', operacao, Nr13Controller.inspecao);
 routes.post('/nr13-inspecoes/:id/anular', gestao, Nr13Controller.anular);
 routes.get('/nr13-inspecoes/:id/arquivo', Nr13Controller.arquivo);
+
+// Inspeções configuráveis (checklists): modelos, rotinas, inspeções feitas e pendências
+routes.get('/inspecoes/modelos', ChecklistController.modelos);
+routes.post('/inspecoes/modelos', gestao, ChecklistController.criarModelo);
+routes.get('/inspecoes/modelos/:id', ChecklistController.modelo);
+routes.put('/inspecoes/modelos/:id', gestao, ChecklistController.alterarModelo);
+routes.get('/inspecoes/rotinas', ChecklistController.rotinas);
+routes.post('/inspecoes/rotinas', gestao, ChecklistController.criarRotina);
+routes.put('/inspecoes/rotinas/:id', gestao, ChecklistController.alterarRotina);
+routes.get('/inspecoes/pendencias', ChecklistController.pendencias);
+routes.get('/inspecoes', ChecklistController.index);
+routes.post('/inspecoes', operacao, ChecklistController.create);
+routes.get('/inspecoes/:id', ChecklistController.show);
+routes.post('/inspecoes/:id/anular', gestao, ChecklistController.anular);
+routes.get('/inspecoes/:id/fotos/:item', ChecklistController.foto);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

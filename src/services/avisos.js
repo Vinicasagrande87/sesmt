@@ -16,6 +16,7 @@ const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
 const { situacaoLaudos } = require('./laudos');
 const { situacaoNr13, TIPOS: TIPOS_NR13 } = require('./nr13');
+const { situacaoChecklists } = require('./checklists');
 
 const COMO_MATRIZ = { usuario: { perfil: 'admin', filiais: null } }; // os avisos olham todas as filiais
 const MANUTENCOES = { recarga: 'Recarga', teste_hidrostatico: 'Teste hidrostático', manutencao: 'Manutenção' };
@@ -114,6 +115,13 @@ async function montarAvisos(db, { dataHoje = hoje() } = {}) {
   for (const q of await situacaoNr13(db, COMO_MATRIZ, {}, { dias })) {
     if (!['inspecao_vencida', 'inspecao_vencendo'].includes(q.situacao) || !q.vencimento) continue;
     add({ modulo: 'NR-13', filial_id: q.filial_id, filial: q.filial, data: q.vencimento, descricao: `${TIPOS_NR13[q.tipo]} ${q.identificacao}${q.categoria ? ` (categoria ${q.categoria})` : ''} — ${q.detalhe}` });
+  }
+
+  // Inspeções configuráveis: só as rotinas atrasadas ou vencendo (o aviso é semanal)
+  for (const c of await situacaoChecklists(db, COMO_MATRIZ, {}, { dias })) {
+    if (!['atrasada', 'vencendo'].includes(c.situacao)) continue;
+    add({ modulo: 'Inspeções', filial_id: c.filial_id, filial: c.filial, data: c.vencimento,
+      descricao: `${c.modelo} — ${c.local} (a cada ${c.periodicidade_dias} dia(s); ${c.detalhe})${c.responsavel ? ` — responsável: ${c.responsavel}` : ''}` });
   }
 
   // Plano de ação: abertas com prazo até a data-limite (o responsável também recebe as suas)

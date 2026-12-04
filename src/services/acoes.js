@@ -6,7 +6,7 @@ const { ErroDeNegocio } = require('../utils/erros');
 const { idValido } = require('../utils/validacao');
 const { TIPOS: TIPOS_OCORRENCIA, numero: numeroOcorrencia } = require('./ocorrencias');
 
-const ORIGENS = { ocorrencia: 'Ocorrência', pgr: 'PGR', inspecao_incendio: 'Inspeção de incêndio', predio: 'Prédio (PPCI)', manual: 'Outra (visita, auditoria, reunião...)' };
+const ORIGENS = { ocorrencia: 'Ocorrência', pgr: 'PGR', inspecao_incendio: 'Inspeção de incêndio', inspecao: 'Inspeção (checklist)', predio: 'Prédio (PPCI)', manual: 'Outra (visita, auditoria, reunião...)' };
 // NR-1, 1.5.5.1.2: hierarquia das medidas de prevenção
 const TIPOS_MEDIDA = { eliminacao: 'Eliminação do perigo', substituicao: 'Substituição', engenharia: 'Proteção coletiva (engenharia)', administrativa: 'Administrativa / organizacional', epi: 'EPI' };
 const PRIORIDADES = { baixa: 'Baixa', media: 'Média', alta: 'Alta', urgente: 'Urgente' };
@@ -44,6 +44,11 @@ async function descreverOrigem(db, { tipo, id, filialId, descricao }) {
       .first('i.filial_id', 'i.data_hora', 'i.conforme', 'e.identificacao', 'i.localizacao');
     if (!i || i.filial_id !== filialId) recusar();
     return { id: n, descricao: `Inspeção de ${i.identificacao} (${i.localizacao}) em ${dataLocal(i.data_hora).split('-').reverse().join('/')}${i.conforme ? '' : ' — não conforme'}` };
+  }
+  if (tipo === 'inspecao') {
+    const i = await db('checklist_inspecoes').where({ id: n }).first('filial_id', 'modelo_nome', 'local_descricao', 'data', 'nao_conformidades');
+    if (!i || i.filial_id !== filialId) recusar();
+    return { id: n, descricao: `Inspeção "${i.modelo_nome}" em ${i.local_descricao} (${i.data.split('-').reverse().join('/')})${i.nao_conformidades ? ` — ${i.nao_conformidades} não conformidade(s)` : ''}` };
   }
   const p = await db('predios').where({ id: n }).first('filial_id', 'nome');
   if (!p || p.filial_id !== filialId) recusar();

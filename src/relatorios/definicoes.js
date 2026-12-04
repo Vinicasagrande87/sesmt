@@ -42,7 +42,9 @@ const SITUACOES = {
   // NR-13
   sem_inspecao_inicial: 'Sem inspeção inicial', extraordinaria_pendente: 'Inspeção extraordinária pendente', inspecao_vencida: 'Inspeção vencida',
   sem_operador_treinado: 'Sem operador treinado', inspecao_vencendo: 'Inspeção vencendo', avaliacao_integridade_pendente: 'Avaliação de vida remanescente pendente',
-  prazo_nao_definido: 'Prazo de inspeção não definido'
+  prazo_nao_definido: 'Prazo de inspeção não definido',
+  // Inspeções (checklists)
+  nao_conformidade_sem_acao: 'Não conformidade sem ação' // "atrasada" já vem do plano de ação
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -237,6 +239,20 @@ RELATORIOS.nr13 = {
     { titulo: 'Cat.', largura: 32, valor: (i) => i.categoria || '' },
     { titulo: 'Situação', largura: 150, valor: (i) => rotulo(i.situacao) },
     { titulo: 'Detalhe', largura: 190, valor: (i) => i.detalhe || '' },
+    { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
+  ]
+};
+
+RELATORIOS.checklists = {
+  titulo: 'Inspeções configuráveis (checklists)',
+  modulo: MODULOS.checklists,
+  colunas: [
+    { titulo: 'Filial', largura: 100, valor: (i) => i.filial },
+    { titulo: 'Checklist', largura: 120, valor: (i) => i.modelo },
+    { titulo: 'Local', largura: 120, valor: (i) => i.local },
+    { titulo: 'Situação', largura: 120, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Detalhe', largura: 150, valor: (i) => i.detalhe || '' },
+    { titulo: 'Responsável', largura: 82, valor: (i) => i.responsavel || '' },
     { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };

@@ -51,7 +51,7 @@ app.use(cors({
   exposedHeaders: ['X-Total-Count', 'X-Pagina', 'X-Por-Pagina', 'Content-Disposition', 'X-Arquivo-SHA256', 'Retry-After']
 }));
 // Corpo maior só nas rotas que recebem arquivo (foto da entrega, termo de adesão); o resto fica pequeno
-app.use(['/entregas', '/funcionarios/:id/termo', '/certificados', '/asos', '/pgrs', '/ordens-servico', '/ppcis', '/alvaras', '/equipamentos-incendio', '/ocorrencias', '/ocorrencia-vitimas', '/acoes', '/terceiros', '/cipa', '/laudos', '/nr13'], express.json({ limit: '15mb' }));
+app.use(['/entregas', '/funcionarios/:id/termo', '/certificados', '/asos', '/pgrs', '/ordens-servico', '/ppcis', '/alvaras', '/equipamentos-incendio', '/ocorrencias', '/ocorrencia-vitimas', '/acoes', '/terceiros', '/cipa', '/laudos', '/nr13', '/inspecoes'], express.json({ limit: '15mb' }));
 app.use(express.json({ limit: '200kb' }));
 
 // Arquivos estáticos (ex.: /leitor.html)

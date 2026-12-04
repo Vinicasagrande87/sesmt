@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 264 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 277 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -407,6 +407,24 @@ São 264 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/nr13/equipamentos/:id/inspecoes` | admin, gestor, tecnico |  |
 | POST | `/api/nr13-inspecoes/:id/anular` | admin, gestor |  |
 | GET | `/api/nr13-inspecoes/:id/arquivo` | qualquer perfil logado |  |
+
+## Inspeções configuráveis (checklists): modelos, rotinas, inspeções feitas e pendências
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/inspecoes/modelos` | qualquer perfil logado |  |
+| POST | `/api/inspecoes/modelos` | admin, gestor |  |
+| GET | `/api/inspecoes/modelos/:id` | qualquer perfil logado |  |
+| PUT | `/api/inspecoes/modelos/:id` | admin, gestor |  |
+| GET | `/api/inspecoes/rotinas` | qualquer perfil logado |  |
+| POST | `/api/inspecoes/rotinas` | admin, gestor |  |
+| PUT | `/api/inspecoes/rotinas/:id` | admin, gestor |  |
+| GET | `/api/inspecoes/pendencias` | qualquer perfil logado |  |
+| GET | `/api/inspecoes` | qualquer perfil logado |  |
+| POST | `/api/inspecoes` | admin, gestor, tecnico |  |
+| GET | `/api/inspecoes/:id` | qualquer perfil logado |  |
+| POST | `/api/inspecoes/:id/anular` | admin, gestor |  |
+| GET | `/api/inspecoes/:id/fotos/:item` | qualquer perfil logado |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 
