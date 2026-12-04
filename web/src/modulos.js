@@ -7,7 +7,9 @@ export const GRUPOS = [
       { chave: 'treinamentos', nome: 'Treinamentos', descricao: 'Treinamentos exigidos por função e vencimentos' },
       { chave: 'asos', nome: 'ASO', descricao: 'Exames ocupacionais (NR-7) e vencimentos', ilustracao: 'saude' },
       { chave: 'ordens_servico', nome: 'PGR', descricao: 'Ordens de serviço com ciência do funcionário (NR-1)' },
-      { chave: 'terceiros', nome: 'Terceirizadas', descricao: 'Documentos e trabalhadores das contratadas' }
+      { chave: 'terceiros', nome: 'Terceirizadas', descricao: 'Documentos e trabalhadores das contratadas' },
+      { chave: 'dds', nome: 'DDS', descricao: 'Diálogo diário de segurança: registro, presença e metas', semRelatorio: true },
+      { chave: 'cadastros', nome: 'Funcionários e cadastros', descricao: 'Funcionários, setores, prédios, funções e filiais', semRelatorio: true }
     ]
   },
   {
@@ -36,11 +38,20 @@ export const GRUPOS = [
       { chave: 'sesmt', nome: 'SESMT', descricao: 'Dimensionamento e equipe (NR-4)' },
       { chave: 'esocial', nome: 'eSocial', descricao: 'Eventos S-2210, S-2220 e S-2240' }
     ]
+  },
+  {
+    nome: 'Sistema',
+    modulos: [
+      { chave: 'administracao', nome: 'Administração', descricao: 'Usuários, avisos, fechamentos, auditoria', semRelatorio: true, quem: ['admin', 'gestor'] }
+    ]
   }
 ];
 
 export const MODULOS = GRUPOS.flatMap((g) => g.modulos);
-export const moduloPorChave = (chave) => MODULOS.find((m) => m.chave === chave);
+// EPI tem aba própria no topo (não é módulo do painel de conformidade)
+export const EPI = { chave: 'epi', nome: 'EPI', descricao: 'Entregas por QR, troca programada, estoque e CA', semRelatorio: true, ilustracao: 'epi' };
+
+export const moduloPorChave = (chave) => (chave === 'epi' ? EPI : MODULOS.find((m) => m.chave === chave));
 
 // Abas fixas no topo; o resto fica em "Mais"
 export const ABAS = [

@@ -17,7 +17,7 @@ function situacao(troca, referencia) {
 const diaMes = (d) => formatarData(d).slice(0, 5);
 const soData = (v) => String(v || '').slice(0, 10);
 
-export default function Epi() {
+export function TrocasEpi() {
   const { filialId, dataBase } = useSessao();
   const [busca, setBusca] = useState('');
   const [todas, setTodas] = useState(false);
@@ -40,12 +40,6 @@ export default function Epi() {
 
   return (
     <>
-      <div className="titulo-pagina">
-        <div>
-          <h1>EPI</h1>
-          <p className="subtitulo">Entregas por QR e troca programada</p>
-        </div>
-      </div>
       <div className="filtros">
         <label className="caixa-marcar">
           <input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} /> Mostrar também o que está em dia

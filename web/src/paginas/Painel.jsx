@@ -5,6 +5,7 @@ import { MODULOS } from '../modulos';
 import { formatarData } from '../formato';
 import { useApi, Semaforo, Estado, BotoesRelatorio } from '../componentes/comum';
 
+const COM_RELATORIO = MODULOS.filter((m) => !m.semRelatorio);
 const pct = (p) => (p === null || p === undefined ? '—' : `${String(p).replace('.', ',')}%`);
 
 // Frase curta do cartão: o mais grave primeiro
@@ -67,14 +68,14 @@ function ConteudoPainel({ dados }) {
           <div className="tabela-rolagem">
             <table className="tabela matriz">
               <thead>
-                <tr><th>Filial</th><th>Geral</th>{MODULOS.map((m) => <th key={m.chave}>{m.nome}</th>)}</tr>
+                <tr><th>Filial</th><th>Geral</th>{COM_RELATORIO.map((m) => <th key={m.chave}>{m.nome}</th>)}</tr>
               </thead>
               <tbody>
                 {dados.filiais.map((f) => (
                   <tr key={f.filial_id}>
                     <td>{f.filial}</td>
                     <td><Semaforo cor={f.cor} texto={pct(f.percentual)} /></td>
-                    {MODULOS.map((m) => {
+                    {COM_RELATORIO.map((m) => {
                       const b = f.modulos[m.chave];
                       return <td key={m.chave}>{b && b.total ? <Semaforo cor={b.cor} texto={pct(b.percentual)} /> : '—'}</td>;
                     })}

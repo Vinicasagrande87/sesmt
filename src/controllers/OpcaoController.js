@@ -68,6 +68,9 @@ function montarOpcoes() {
     permissoes_trabalho: {
       tipos: Object.fromEntries(Object.entries(permissoes.TIPOS).map(([k, v]) => [k, v.nome])),
       papeis: permissoes.PAPEIS,
+      // Para o formulário: itens do checklist, papéis exigidos e se mede a atmosfera, por tipo
+      configuracao: Object.fromEntries(Object.entries(permissoes.TIPOS).map(([k, v]) => [k,
+        { checklist: v.checklist.map(([chave, texto]) => ({ chave, texto })), papeis: v.papeis, medicao: !!v.medicao }])),
       validade_max_horas: permissoes.VALIDADE_MAX_HORAS,
       limites_atmosfera: permissoes.LIMITES
     },

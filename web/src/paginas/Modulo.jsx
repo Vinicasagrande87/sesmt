@@ -1,25 +1,29 @@
-// Tela de um módulo: o que precisa de ação (ou tudo), com o mesmo conteúdo do relatório oficial
+// Tela de um módulo: abas de pendências (relatório oficial) e de cadastros/lançamentos
 import { useState } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, useSearchParams, useLocation } from 'react-router-dom';
 import { query } from '../api';
 import { useSessao } from '../sessao';
 import { moduloPorChave } from '../modulos';
 import { formatarCelula, formatarData } from '../formato';
 import { useApi, Estado, BotoesRelatorio, Semaforo } from '../componentes/comum';
+import Cadastro from '../componentes/Cadastro';
+import { PAGINAS } from '../telas';
+import { TrocasEpi } from './Epi';
+
+const COMPONENTES = { trocasEpi: TrocasEpi };
 
 export default function Modulo() {
-  const { chave } = useParams();
+  const { pathname } = useLocation();
+  const params = useParams();
+  const chave = pathname.startsWith('/epi') ? 'epi' : params.chave;
   const modulo = moduloPorChave(chave);
-  const { filialId, dataBase } = useSessao();
-  const [todas, setTodas] = useState(false);
-  const [busca, setBusca] = useState('');
-  const params = { filial_id: filialId, data_base: dataBase, todas: todas ? 'true' : '' };
-  const { dados, erro, carregando } = useApi(modulo ? `/relatorios/${chave}/dados${query(params)}` : null);
-  if (!modulo) return <Navigate to="/" replace />;
+  const { usuario, filialId, dataBase } = useSessao();
+  const [busca, setBusca] = useSearchParams();
+  if (!modulo || (modulo.quem && !modulo.quem.includes(usuario.perfil))) return <Navigate to="/" replace />;
 
-  const colSituacao = dados ? dados.colunas.findIndex((c) => c.titulo === 'Situação') : -1;
-  const termo = busca.trim().toLowerCase();
-  const linhas = dados ? dados.linhas.filter((l) => !termo || l.celulas.some((c) => String(c ?? '').toLowerCase().includes(termo))) : [];
+  const abas = (PAGINAS[chave] && PAGINAS[chave].abas) || [{ nome: 'Pendências', pendencias: true }];
+  const indice = Math.min(Number(busca.get('aba')) || 0, abas.length - 1);
+  const aba = abas[indice];
 
   return (
     <>
@@ -28,13 +32,41 @@ export default function Modulo() {
           <h1>{modulo.nome}</h1>
           <p className="subtitulo">{modulo.descricao}</p>
         </div>
-        <BotoesRelatorio tipo={chave} params={params} />
+        {aba.pendencias && <BotoesRelatorio tipo={chave} params={{ filial_id: filialId, data_base: dataBase }} />}
       </div>
+      {abas.length > 1 && (
+        <nav className="sub-abas" aria-label="Seções">
+          {abas.map((a, i) => (
+            <button key={a.nome} type="button" className={i === indice ? 'active' : ''} onClick={() => setBusca(i ? { aba: String(i) } : {})}>{a.nome}</button>
+          ))}
+        </nav>
+      )}
+      {aba.pendencias && <Pendencias key={chave} chave={chave} />}
+      {aba.cadastro && <Cadastro key={`${chave}-${indice}`} config={aba.cadastro} />}
+      {aba.componente && (() => { const C = COMPONENTES[aba.componente]; return <C />; })()}
+    </>
+  );
+}
+
+// O que precisa de ação no módulo, com o mesmo conteúdo do relatório oficial
+function Pendencias({ chave }) {
+  const { filialId, dataBase } = useSessao();
+  const [todas, setTodas] = useState(false);
+  const [busca, setBusca] = useState('');
+  const params = { filial_id: filialId, data_base: dataBase, todas: todas ? 'true' : '' };
+  const { dados, erro, carregando } = useApi(`/relatorios/${chave}/dados${query(params)}`);
+
+  const colSituacao = dados ? dados.colunas.findIndex((c) => c.titulo === 'Situação') : -1;
+  const termo = busca.trim().toLowerCase();
+  const linhas = dados ? dados.linhas.filter((l) => !termo || l.celulas.some((c) => String(c ?? '').toLowerCase().includes(termo))) : [];
+
+  return (
+    <>
       <div className="filtros">
+        <input type="search" placeholder="Buscar nesta lista" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar" />
         <label className="caixa-marcar">
           <input type="checkbox" checked={todas} onChange={(e) => setTodas(e.target.checked)} /> Mostrar também o que está em dia
         </label>
-        <input type="search" placeholder="Buscar nesta lista" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar" />
       </div>
       <Estado carregando={carregando} erro={erro}>
         {dados && (

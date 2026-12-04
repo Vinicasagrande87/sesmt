@@ -43,10 +43,19 @@ async function chamar(metodo, caminho, { corpo, bruto = false } = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+// Listas dos campos de escolha (funcionários, setores...): guardadas até a próxima gravação
+const cache = new Map();
+const gravar = (metodo) => (c, corpo) => { cache.clear(); return chamar(metodo, c, { corpo }); };
+
 export const api = {
   get: (c) => chamar('GET', c),
-  post: (c, corpo) => chamar('POST', c, { corpo }),
-  put: (c, corpo) => chamar('PUT', c, { corpo }),
+  post: gravar('POST'),
+  put: gravar('PUT'),
+  delete: gravar('DELETE'),
+  lista(c) {
+    if (!cache.has(c)) cache.set(c, chamar('GET', c).catch((e) => { cache.delete(c); throw e; }));
+    return cache.get(c);
+  },
   // Baixa um arquivo (PDF, Excel, XML) com o nome que o servidor mandou
   async baixar(caminho, nomePadrao = 'arquivo') {
     const res = await chamar('GET', caminho, { bruto: true });

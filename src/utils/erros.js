@@ -42,6 +42,8 @@ function tratarErros(error, req, res, next) {
     case '22008': // datetime_field_overflow
     case '23502': // not_null_violation
       return res.status(400).json({ error: 'Dados inválidos' });
+    case '22001': // string_data_right_truncation (texto maior que o campo)
+      return res.status(400).json({ error: 'Texto maior que o permitido em algum campo' });
     default:
       console.error(error);
       return res.status(500).json({ error: 'Erro interno' });

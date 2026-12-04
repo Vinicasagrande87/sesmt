@@ -427,7 +427,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 15. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
 16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em andamento
    - ✅ login, escolha da filial, "como estava em" uma data, painel de conformidade e tela de pendências de cada módulo, com PDF e Excel
-   - ⏳ cadastros e lançamentos de cada módulo
+   - ✅ cadastros e lançamentos de todos os módulos, em abas dentro de cada módulo: listas com filtros, formulários, detalhes e ações (anular, baixar PDF, encerrar, assinar etc.), montados a partir de configurações em `web/src/telas/`
+   - ✅ área de administração: filiais, usuários, destinatários dos avisos, fechamentos mensais e auditoria
+   - ⏳ conferência visual tela a tela e ajustes finos
 
 ## Tecnologias
 

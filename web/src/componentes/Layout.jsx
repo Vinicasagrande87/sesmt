@@ -64,6 +64,7 @@ function Topo() {
 function Mais() {
   const [aberto, setAberto] = useState(false);
   const { pathname } = useLocation();
+  const { usuario } = useSessao();
   const ref = useRef(null);
   const ativo = pathname.startsWith('/modulo/') && !NAS_ABAS.has(pathname);
 
@@ -81,7 +82,7 @@ function Mais() {
       {aberto && (
         <div className="mais-lista">
           {GRUPOS.map((g) => {
-            const fora = g.modulos.filter((m) => !NAS_ABAS.has(`/modulo/${m.chave}`));
+            const fora = g.modulos.filter((m) => !NAS_ABAS.has(`/modulo/${m.chave}`) && (!m.quem || m.quem.includes(usuario.perfil)));
             if (!fora.length) return null;
             return (
               <div key={g.nome}>
