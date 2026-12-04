@@ -38,6 +38,7 @@ const SesmtController = require('./controllers/SesmtController');
 const LaudoController = require('./controllers/LaudoController');
 const Nr13Controller = require('./controllers/Nr13Controller');
 const ChecklistController = require('./controllers/ChecklistController');
+const BrigadaController = require('./controllers/BrigadaController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -384,6 +385,19 @@ routes.post('/inspecoes', operacao, ChecklistController.create);
 routes.get('/inspecoes/:id', ChecklistController.show);
 routes.post('/inspecoes/:id/anular', gestao, ChecklistController.anular);
 routes.get('/inspecoes/:id/fotos/:item', ChecklistController.foto);
+
+// Brigada de incêndio e simulados
+routes.get('/brigadas', BrigadaController.index);
+routes.get('/brigadas/pendencias', BrigadaController.pendencias);
+routes.post('/brigadas', gestao, BrigadaController.create);
+routes.get('/brigadas/:id', BrigadaController.show);
+routes.put('/brigadas/:id', gestao, BrigadaController.update);
+routes.get('/brigadas/:id/plano', BrigadaController.plano);
+routes.post('/brigadas/:id/membros', gestao, BrigadaController.incluirMembro);
+routes.post('/brigada-membros/:id/saida', gestao, BrigadaController.saida);
+routes.post('/brigadas/:id/simulados', operacao, BrigadaController.simulado);
+routes.post('/brigada-simulados/:id/anular', gestao, BrigadaController.anular);
+routes.get('/brigada-simulados/:id/arquivo', BrigadaController.arquivoSimulado);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

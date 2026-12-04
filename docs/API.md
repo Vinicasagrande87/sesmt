@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 277 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 288 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -425,6 +425,22 @@ São 277 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | GET | `/api/inspecoes/:id` | qualquer perfil logado |  |
 | POST | `/api/inspecoes/:id/anular` | admin, gestor |  |
 | GET | `/api/inspecoes/:id/fotos/:item` | qualquer perfil logado |  |
+
+## Brigada de incêndio e simulados
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/brigadas` | qualquer perfil logado |  |
+| GET | `/api/brigadas/pendencias` | qualquer perfil logado |  |
+| POST | `/api/brigadas` | admin, gestor |  |
+| GET | `/api/brigadas/:id` | qualquer perfil logado |  |
+| PUT | `/api/brigadas/:id` | admin, gestor |  |
+| GET | `/api/brigadas/:id/plano` | qualquer perfil logado |  |
+| POST | `/api/brigadas/:id/membros` | admin, gestor |  |
+| POST | `/api/brigada-membros/:id/saida` | admin, gestor |  |
+| POST | `/api/brigadas/:id/simulados` | admin, gestor, tecnico |  |
+| POST | `/api/brigada-simulados/:id/anular` | admin, gestor |  |
+| GET | `/api/brigada-simulados/:id/arquivo` | qualquer perfil logado |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 

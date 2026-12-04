@@ -14,6 +14,7 @@ const { situacaoSesmt } = require('./sesmt');
 const { situacaoLaudos } = require('./laudos');
 const { situacaoNr13 } = require('./nr13');
 const { situacaoChecklists } = require('./checklists');
+const { situacaoBrigada } = require('./brigada');
 
 const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
@@ -147,6 +148,16 @@ const MODULOS = {
     },
     chave: (i) => (i.rotina_id ? `r${i.rotina_id}` : `i${i.inspecao_id}`),
     gravidade: (i) => (i.situacao === 'em_dia' ? null : i.situacao === 'atrasada' || (i.situacao === 'nao_conformidade_sem_acao' && i.criticas > 0) ? 'vermelho' : 'amarelo')
+  },
+  // Brigada: prédio sem brigada exigida, abaixo do mínimo, brigadista sem treinamento ou simulado atrasado = vermelho
+  brigada: {
+    nome: 'Brigada de incêndio e simulados',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoBrigada(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `p${i.predio_id}` })) };
+    },
+    chave: (i) => `p${i.predio_id}`,
+    gravidade: (i) => (i.situacao === 'em_dia' ? null : ['treinamento_vencendo', 'simulado_vencendo'].includes(i.situacao) ? 'amarelo' : 'vermelho')
   },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };

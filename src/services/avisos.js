@@ -17,6 +17,7 @@ const { situacaoCipa } = require('./cipa');
 const { situacaoLaudos } = require('./laudos');
 const { situacaoNr13, TIPOS: TIPOS_NR13 } = require('./nr13');
 const { situacaoChecklists } = require('./checklists');
+const { situacaoBrigada } = require('./brigada');
 
 const COMO_MATRIZ = { usuario: { perfil: 'admin', filiais: null } }; // os avisos olham todas as filiais
 const MANUTENCOES = { recarga: 'Recarga', teste_hidrostatico: 'Teste hidrostático', manutencao: 'Manutenção' };
@@ -122,6 +123,13 @@ async function montarAvisos(db, { dataHoje = hoje() } = {}) {
     if (!['atrasada', 'vencendo'].includes(c.situacao)) continue;
     add({ modulo: 'Inspeções', filial_id: c.filial_id, filial: c.filial, data: c.vencimento,
       descricao: `${c.modelo} — ${c.local} (a cada ${c.periodicidade_dias} dia(s); ${c.detalhe})${c.responsavel ? ` — responsável: ${c.responsavel}` : ''}` });
+  }
+
+  // Brigada: simulado e treinamento dos brigadistas vencendo
+  for (const b of await situacaoBrigada(db, COMO_MATRIZ, {}, { dias })) {
+    if (!['simulado_atrasado', 'simulado_vencendo', 'brigadista_sem_treinamento', 'treinamento_vencendo'].includes(b.situacao) || !b.vencimento) continue;
+    const quem = b.funcionario ? `brigadista ${b.funcionario}: ` : 'simulado: ';
+    add({ modulo: 'Brigada', filial_id: b.filial_id, filial: b.filial, data: b.vencimento, descricao: `Prédio ${b.predio} — ${quem}${b.detalhe}` });
   }
 
   // Plano de ação: abertas com prazo até a data-limite (o responsável também recebe as suas)

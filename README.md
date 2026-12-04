@@ -338,6 +338,15 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 - **Plano de ação:** a ação é aberta com a origem `inspecao` e a pendência some.
 - **Integrações:** pendências com "como estava em", semáforo, relatório, avisos e fechamento mensal.
 
+### Brigada de incêndio e simulados
+- **Brigada por prédio:** mínimo de brigadistas (do projeto aprovado), treinamento exigido do catálogo, periodicidade dos simulados (padrão 12 meses) e plano de emergência em PDF.
+- **Membros:** funcionários da filial com função (brigadista, líder, chefe, coordenador) e período. A saída fica registrada com o motivo.
+- **Simulados:** cenário, participantes (só quem era da brigada na data), população envolvida, tempo de abandono (obrigatório no completo), pontos de melhoria e ata. Só aceita inclusão: simulado errado é anulado. Pontos de melhoria viram ação com a origem `simulado`.
+- **Situação:**
+  - vermelho: o PPCI vigente prevê brigada e não há; brigada abaixo do mínimo de treinados; brigadista sem o treinamento válido; simulado atrasado;
+  - amarelo: treinamento do brigadista ou simulado vencendo.
+- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal.
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -390,8 +399,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 10. ~~**Laudos:** LTCAT, insalubridade e periculosidade, com os adicionais de cada funcionário~~ ✅ concluída
 11. ~~**NR-13:** caldeiras, vasos de pressão, tubulações e tanques, com prazos de inspeção e operador treinado~~ ✅ concluída
 12. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
-13. Próximos módulos do backend: brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
-14. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
+14. Próximos módulos do backend: produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+15. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -427,7 +437,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13 e inspeções configuráveis;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis e brigada;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -556,6 +566,9 @@ Para o front:
 | GET/POST/PUT | `/inspecoes/modelos`, `/inspecoes/rotinas` | Checklists (globais ou da filial, com versão) e rotinas por local |
 | GET/POST | `/inspecoes` | Inspeções feitas (+ `/:id`, `/:id/anular`, `/:id/fotos/:item`) |
 | GET | `/inspecoes/pendencias` | Rotinas atrasadas e não conformidades sem ação |
+| GET/POST/PUT | `/brigadas` | Brigada por prédio (+ `/:id/plano`, `/:id/membros`, `/brigada-membros/:id/saida`) |
+| POST | `/brigadas/:id/simulados` | Simulado com ata (+ `/brigada-simulados/:id/anular`, `/brigada-simulados/:id/arquivo`) |
+| GET | `/brigadas/pendencias` | Brigada faltando, abaixo do mínimo, treinamento e simulados |
 
 Todas as rotas, exceto `/ping` e `/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`.
 

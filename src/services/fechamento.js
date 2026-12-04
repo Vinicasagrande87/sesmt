@@ -45,6 +45,8 @@ const FONTES = {
   nr13_inspecao_anulacoes: { quando: 'created_at', filial: '(select i.filial_id from nr13_inspecoes i where i.id = t.inspecao_id)' },
   checklist_inspecoes: { quando: 'created_at', filial: 't.filial_id' },
   checklist_inspecao_anulacoes: { quando: 'created_at', filial: '(select i.filial_id from checklist_inspecoes i where i.id = t.inspecao_id)' },
+  brigada_simulados: { quando: 'created_at', filial: 't.filial_id' },
+  brigada_simulado_anulacoes: { quando: 'created_at', filial: '(select s.filial_id from brigada_simulados s where s.id = t.simulado_id)' },
   cats: { quando: 'created_at', filial: 't.filial_id' },
   cat_anulacoes: { quando: 'created_at', filial: '(select c.filial_id from cats c where c.id = t.cat_id)' },
   ocorrencia_testemunhas: { quando: 'created_at', filial: '(select o.filial_id from ocorrencias o where o.id = t.ocorrencia_id)' },

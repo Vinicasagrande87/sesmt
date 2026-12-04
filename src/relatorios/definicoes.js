@@ -44,7 +44,10 @@ const SITUACOES = {
   sem_operador_treinado: 'Sem operador treinado', inspecao_vencendo: 'Inspeção vencendo', avaliacao_integridade_pendente: 'Avaliação de vida remanescente pendente',
   prazo_nao_definido: 'Prazo de inspeção não definido',
   // Inspeções (checklists)
-  nao_conformidade_sem_acao: 'Não conformidade sem ação' // "atrasada" já vem do plano de ação
+  nao_conformidade_sem_acao: 'Não conformidade sem ação', // "atrasada" já vem do plano de ação
+  // Brigada
+  sem_brigada: 'PPCI prevê brigada e não há', brigada_insuficiente: 'Brigada abaixo do mínimo', brigadista_sem_treinamento: 'Brigadista sem treinamento válido',
+  simulado_atrasado: 'Simulado atrasado', treinamento_vencendo: 'Treinamento vencendo', simulado_vencendo: 'Simulado chegando'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -253,6 +256,19 @@ RELATORIOS.checklists = {
     { titulo: 'Situação', largura: 120, valor: (i) => rotulo(i.situacao) },
     { titulo: 'Detalhe', largura: 150, valor: (i) => i.detalhe || '' },
     { titulo: 'Responsável', largura: 82, valor: (i) => i.responsavel || '' },
+    { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
+  ]
+};
+
+RELATORIOS.brigada = {
+  titulo: 'Brigada de incêndio e simulados',
+  modulo: MODULOS.brigada,
+  colunas: [
+    { titulo: 'Filial', largura: 110, valor: (i) => i.filial },
+    { titulo: 'Prédio', largura: 110, valor: (i) => i.predio },
+    { titulo: 'Situação', largura: 150, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Brigadista', largura: 130, valor: (i) => i.funcionario || '' },
+    { titulo: 'Detalhe', largura: 192, valor: (i) => i.detalhe || '' },
     { titulo: 'Vencimento', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };
