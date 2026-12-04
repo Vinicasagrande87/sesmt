@@ -2,6 +2,7 @@
 // técnico, IP, aparelho, hora do servidor e código de verificação. Baixa no estoque por PEPS.
 // A entrega nunca é editada nem apagada: erro se corrige com estorno.
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { gerarCodigo } = require('../utils/codigo');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
@@ -136,7 +137,7 @@ module.exports = {
     if (req.query.de) query.where('entregas.data_entrega', '>=', req.query.de);
     if (req.query.ate) query.where('entregas.data_entrega', '<=', req.query.ate);
     if (req.query.incluir_estornadas !== 'true') query.whereNull('est.id');
-    return res.json(await query);
+    return res.json(await paginar(query, req, res));
   },
 
   // POST /entregas/qr { token, pin, item_id, quantidade?, motivo?, foto?, observacao? }

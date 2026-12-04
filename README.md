@@ -327,6 +327,8 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 6. ~~**PPCI por prédio:** projeto aprovado, alvará, projeto x instalado, manutenção de extintores e inspeção mensal por QR~~ ✅ concluída
 7. ~~**Relatórios:** PDF e Excel com código de verificação, situação "como estava em uma data" e painel de conformidade~~ ✅ concluída
 8. ~~**Encadeamento por hash e fechamento mensal:** prova de que nada foi alterado depois~~ ✅ concluída
+9. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): API já preparada, telas em andamento
+10. Depois do front, cada módulo novo já vem com a sua tela: dimensionamento do SESMT (NR-4), laudos (LTCAT, insalubridade e periculosidade), NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
 
 ## Tecnologias
 
@@ -366,6 +368,13 @@ O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - apaga tudo no fim.
 
 ## Principais rotas
+
+A lista completa (todas as rotas, quem pode usar e os combinados para o front: erros, paginação, arquivos) fica em [docs/API.md](docs/API.md). Ela é gerada a partir do código com `npm run api:rotas`, e um teste falha se ficar desatualizada.
+
+Para o front:
+- todas as rotas também respondem com o prefixo `/api` (ex.: `/api/funcionarios`);
+- as listas grandes aceitam `?pagina=&por_pagina=` e devolvem o total no cabeçalho `X-Total-Count`;
+- `GET /api/opcoes` traz as listas fixas dos formulários com os rótulos.
 
 | Método | Rota | Descrição |
 |---|---|---|

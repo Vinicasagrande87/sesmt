@@ -57,12 +57,14 @@ async function autenticar(req, res, next) {
 
 // Usar depois de autenticar: permitir('admin', 'gestor')
 function permitir(...perfis) {
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     if (!req.usuario || !perfis.includes(req.usuario.perfil)) {
       return res.status(403).json({ error: 'Acesso negado para o seu perfil' });
     }
     return next();
   };
+  middleware.perfis = perfis; // lido pelo gerador da lista de rotas (npm run api:rotas)
+  return middleware;
 }
 
 module.exports = { PERFIS, gerarToken, autenticar, permitir };

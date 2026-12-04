@@ -2,6 +2,7 @@
 // Cada relatório emitido fica registrado com código de verificação, SHA-256 do conteúdo e do arquivo.
 const crypto = require('crypto');
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { ehAdmin, noEscopo } = require('../utils/escopo');
@@ -151,11 +152,11 @@ module.exports = {
   // GET /relatorios-emitidos?tipo= — os últimos 200 relatórios das filiais do usuário
   async emitidos(req, res) {
     const q = knex('relatorios_emitidos as r').join('usuarios as u', 'u.id', 'r.emitido_por')
-      .orderBy('r.emitido_em', 'desc').limit(200)
+      .orderBy('r.emitido_em', 'desc')
       .select('r.id', 'r.codigo_verificacao', 'r.tipo', 'r.formato', 'r.data_base', 'r.parametros', 'r.filial_ids', 'r.resumo',
         'r.total_itens', 'r.hash_conteudo', 'r.hash_arquivo', 'r.emitido_em', 'u.nome as emitido_por');
     if (!ehAdmin(req)) q.whereRaw('r.filial_ids <@ ?::jsonb', [JSON.stringify(req.usuario.filiais)]);
     if (req.query.tipo) q.where('r.tipo', req.query.tipo);
-    return res.json(await q);
+    return res.json(await paginar(q, req, res, { limiteAntigo: 200 }));
   }
 };

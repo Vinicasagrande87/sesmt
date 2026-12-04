@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { ehAdmin, noEscopo, exigirFilial, podeAcessarFilial } = require('../utils/escopo');
@@ -91,7 +92,7 @@ module.exports = {
       const termo = `%${req.query.busca}%`;
       query.where((q) => q.whereILike('funcionarios.nome', termo).orWhereILike('funcionarios.matricula', termo));
     }
-    const funcionarios = await query;
+    const funcionarios = await paginar(query, req, res);
     return res.json(funcionarios.map((f) => protegerCpf(req, f)));
   },
 
@@ -398,7 +399,8 @@ module.exports = {
     pdf.pipe(res);
   },
 
-  buscarNoEscopo
+  buscarNoEscopo,
+  STATUS
 };
 
 // Extensão do arquivo pelo prefixo data: (só para o nome do arquivo)

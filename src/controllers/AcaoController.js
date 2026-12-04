@@ -2,6 +2,7 @@
 // Quem executa: o responsável (mesmo com perfil consulta) ou a equipe de SST (admin, gestor, técnico).
 // Quem verifica a eficácia é outra pessoa (o admin pode, se for o único).
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { podeAcessarFilial, noEscopo } = require('../utils/escopo');
@@ -95,12 +96,12 @@ module.exports = {
   // GET /acoes?filial_id=&status=&responsavel_id=&origem_tipo=&origem_id=
   async index(req, res) {
     const q = noEscopo(knex('acoes as a'), req, 'a.filial_id').join('filiais as f', 'f.id', 'a.filial_id').leftJoin('usuarios as u', 'u.id', 'a.responsavel_id')
-      .orderBy([{ column: 'a.prazo' }, { column: 'a.id' }]).limit(1000)
+      .orderBy([{ column: 'a.prazo' }, { column: 'a.id' }])
       .select('a.id', 'a.filial_id', 'f.nome as filial', 'a.ano', 'a.sequencial', 'a.titulo', 'a.origem_tipo', 'a.origem_id', 'a.origem_descricao',
         'a.tipo_medida', 'a.prioridade', 'a.responsavel_id', knex.raw('coalesce(u.nome, a.responsavel_nome) as responsavel'), 'a.prazo', 'a.status');
     for (const c of ['filial_id', 'status', 'responsavel_id', 'origem_tipo', 'origem_id']) if (req.query[c]) q.where(`a.${c}`, req.query[c]);
     const dataHoje = hoje();
-    return res.json((await q).map((a) => ({ ...a, numero: A.numero(a), atrasada: A.ABERTAS.includes(a.status) && a.prazo < dataHoje })));
+    return res.json((await paginar(q, req, res, { limiteAntigo: 1000 })).map((a) => ({ ...a, numero: A.numero(a), atrasada: A.ABERTAS.includes(a.status) && a.prazo < dataHoje })));
   },
 
   // GET /acoes/minhas — ações abertas em que o usuário é o responsável

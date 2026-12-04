@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -12,6 +13,16 @@ const { agendarSelagem } = require('./services/integridade');
 const app = express();
 
 app.set('trust proxy', 1); // atrás do proxy HTTPS da nuvem: req.ip passa a ser o IP real
+
+// O front (React) chama a API sempre com o prefixo /api: /api/funcionarios = /funcionarios.
+// Assim as telas (/app/...) nunca se confundem com as rotas da API, e as rotas antigas continuam valendo.
+app.use((req, res, next) => {
+  if (req.url === '/api' || req.url.startsWith('/api/') || req.url.startsWith('/api?')) {
+    const resto = req.url.slice(4);
+    req.url = resto.startsWith('/') ? resto : `/${resto}`;
+  }
+  next();
+});
 
 // Cabeçalhos de segurança. As páginas de celular usam script na própria página e o leitor de QR do unpkg.
 app.use(helmet({
@@ -34,13 +45,25 @@ app.use(helmet({
 // CORS: as páginas do próprio sistema não precisam. Outro site (ex.: um front-end separado) só se
 // estiver em CORS_ORIGINS (lista separada por vírgula).
 const origensPermitidas = (process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
-app.use(cors({ origin: (origem, ok) => ok(null, !!origem && origensPermitidas.includes(origem)) }));
+app.use(cors({
+  origin: (origem, ok) => ok(null, !!origem && origensPermitidas.includes(origem)),
+  // Cabeçalhos que o front precisa ler: total da paginação, nome do arquivo baixado, hash do relatório e espera do limite de tentativas
+  exposedHeaders: ['X-Total-Count', 'X-Pagina', 'X-Por-Pagina', 'Content-Disposition', 'X-Arquivo-SHA256', 'Retry-After']
+}));
 // Corpo maior só nas rotas que recebem arquivo (foto da entrega, termo de adesão); o resto fica pequeno
 app.use(['/entregas', '/funcionarios/:id/termo', '/certificados', '/asos', '/pgrs', '/ordens-servico', '/ppcis', '/alvaras', '/equipamentos-incendio', '/ocorrencias', '/ocorrencia-vitimas', '/acoes', '/terceiros', '/cipa'], express.json({ limit: '15mb' }));
 app.use(express.json({ limit: '200kb' }));
 
 // Arquivos estáticos (ex.: /leitor.html)
 app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Telas do sistema (React, pasta web/). Depois de "npm run web:build", ficam em /app.
+// Qualquer endereço /app/... devolve o index.html, e o React escolhe a tela.
+const pastaDoFront = path.join(__dirname, '..', 'web', 'dist');
+if (fs.existsSync(path.join(pastaDoFront, 'index.html'))) {
+  app.use('/app', express.static(pastaDoFront, { index: false }));
+  app.get(['/app', '/app/{*tela}'], (req, res) => res.sendFile(path.join(pastaDoFront, 'index.html')));
+}
 
 app.get('/', (req, res) => {
   res.send('servidor ativo👌');

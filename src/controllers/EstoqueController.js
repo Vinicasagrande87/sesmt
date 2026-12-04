@@ -1,6 +1,7 @@
 // Estoque por filial e por lote, com o valor pago em cada compra.
 // Nada é editado: entradas, saídas, descartes e ajustes são movimentações; erro se corrige com estorno.
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { noEscopo, exigirFilial } = require('../utils/escopo');
@@ -188,14 +189,13 @@ module.exports = {
       .join('epis as e', 'e.id', 'i.epi_id')
       .join('usuarios as u', 'u.id', 'm.usuario_id')
       .select('m.*', 'e.nome as epi', 'i.tamanho', 'u.nome as usuario')
-      .orderBy('m.id', 'desc')
-      .limit(Math.min(Number(req.query.limite) || 500, 5000));
+      .orderBy('m.id', 'desc');
     for (const filtro of ['filial_id', 'item_id', 'lote_id', 'tipo', 'entrega_id']) {
       if (req.query[filtro]) query.where(`m.${filtro}`, req.query[filtro]);
     }
     if (req.query.de) query.where('m.created_at', '>=', req.query.de);
     if (req.query.ate) query.where('m.created_at', '<', knex.raw("?::date + interval '1 day'", [req.query.ate]));
-    return res.json(await query);
+    return res.json(await paginar(query, req, res, { limiteAntigo: Math.min(Number(req.query.limite) || 500, 5000) }));
   },
 
   // POST /estoque/descartes { lote_id, quantidade, motivo } — vencido, danificado, perdido

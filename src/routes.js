@@ -33,6 +33,7 @@ const EquipamentoIncendioController = require('./controllers/EquipamentoIncendio
 const RelatorioController = require('./controllers/RelatorioController');
 const FechamentoController = require('./controllers/FechamentoController');
 const AvisoController = require('./controllers/AvisoController');
+const OpcaoController = require('./controllers/OpcaoController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -53,8 +54,10 @@ routes.get('/verificar/:codigo', VerificacaoController.verificar);
 // Sem perfil explícito = qualquer usuário logado (somente leitura, filtrada pelas suas filiais).
 routes.use(autenticar);
 
+// Conta logada
 routes.get('/auth/me', AuthController.me);
 routes.post('/auth/senha', AuthController.trocarSenha);
+routes.get('/opcoes', OpcaoController.index); // listas fixas dos formulários (tipos, motivos, situações)
 
 // Usuários e auditoria (matriz)
 routes.get('/usuarios', matriz, UsuarioController.index);
@@ -329,6 +332,7 @@ routes.post('/dds/:id/encerrar', operacao, DdsController.encerrar);
 routes.post('/dds/:id/cancelar', gestao, DdsController.cancelar);
 routes.post('/dds-presencas/:id/anular', gestao, DdsController.anularPresenca);
 
+// Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);
 routes.put('/horas-trabalhadas', gestao, OcorrenciaController.definirHoras);
 

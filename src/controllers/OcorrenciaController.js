@@ -2,6 +2,7 @@
 // investigação com causas, conclusão, cancelamento, anexos, pendências, indicadores (NBR 14280) e PDF.
 // LGPD: CID, atestado e médico só para saude/admin, como no ASO.
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { podeAcessarFilial, noEscopo } = require('../utils/escopo');
@@ -236,7 +237,7 @@ module.exports = {
   // GET /ocorrencias?filial_id=&tipo=&status=&de=&ate=
   async index(req, res) {
     const q = noEscopo(knex('ocorrencias as o'), req, 'o.filial_id').join('filiais as f', 'f.id', 'o.filial_id')
-      .orderBy('o.data_hora', 'desc').limit(500)
+      .orderBy('o.data_hora', 'desc')
       .select('o.id', 'o.filial_id', 'f.nome as filial', 'o.ano', 'o.sequencial', 'o.tipo', 'o.data_hora', 'o.local_descricao', 'o.gravidade',
         'o.gravidade_potencial', 'o.status', 'o.legado',
         knex.raw('(select count(*)::int from ocorrencia_vitimas v where v.ocorrencia_id = o.id) as vitimas'));
@@ -245,7 +246,7 @@ module.exports = {
     if (req.query.status) q.where('o.status', req.query.status);
     if (req.query.de && dataValida(req.query.de)) q.where('o.data_hora', '>=', new Date(`${req.query.de}T00:00:00-03:00`));
     if (req.query.ate && dataValida(req.query.ate)) q.where('o.data_hora', '<', new Date(`${req.query.ate}T23:59:59.999-03:00`));
-    return res.json((await q).map((o) => ({ ...o, numero: O.numero(o) })));
+    return res.json((await paginar(q, req, res, { limiteAntigo: 500 })).map((o) => ({ ...o, numero: O.numero(o) })));
   },
 
   async show(req, res) {

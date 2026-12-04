@@ -2,6 +2,7 @@
 // pelo crachá (QR + PIN), medições de atmosfera (fora do limite suspende), encerramento, cancelamento, PDF e pendências.
 const QRCode = require('qrcode');
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { podeAcessarFilial, noEscopo } = require('../utils/escopo');
@@ -206,11 +207,11 @@ module.exports = {
   // GET /permissoes-trabalho?filial_id=&tipo=&status=
   async index(req, res) {
     const q = noEscopo(knex('permissoes_trabalho as p'), req, 'p.filial_id').join('filiais as f', 'f.id', 'p.filial_id')
-      .orderBy('p.inicio', 'desc').limit(500)
+      .orderBy('p.inicio', 'desc')
       .select('p.id', 'p.filial_id', 'f.nome as filial', 'p.ano', 'p.sequencial', 'p.tipo', 'p.local_descricao', 'p.inicio', 'p.fim', 'p.status', 'p.codigo_verificacao');
     for (const c of ['filial_id', 'tipo', 'status']) if (req.query[c]) q.where(`p.${c}`, req.query[c]);
     const agora = new Date();
-    return res.json((await q).map((p) => ({ ...p, numero: P.numero(p), vencida: ['aguardando_assinaturas', 'liberada'].includes(p.status) && new Date(p.fim) < agora })));
+    return res.json((await paginar(q, req, res, { limiteAntigo: 500 })).map((p) => ({ ...p, numero: P.numero(p), vencida: ['aguardando_assinaturas', 'liberada'].includes(p.status) && new Date(p.fim) < agora })));
   },
 
   async show(req, res) {

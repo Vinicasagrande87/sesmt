@@ -1,6 +1,7 @@
 // DDS: banco de temas, registro, presença pelo crachá (QR + PIN) ou manual (gestão), encerramento com resumo,
 // cancelamento, lista de presença em PDF, metas de frequência, pendências e indicadores do mês.
 const knex = require('../database/db');
+const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { ehAdmin, podeAcessarFilial, noEscopo } = require('../utils/escopo');
@@ -104,7 +105,7 @@ module.exports = {
   // GET /dds?filial_id=&setor_id=&hoje=true&de=&ate=
   async index(req, res) {
     const q = noEscopo(knex('dds as d'), req, 'd.filial_id').join('filiais as f', 'f.id', 'd.filial_id').leftJoin('setores as s', 's.id', 'd.setor_id')
-      .leftJoin('usuarios as u', 'u.id', 'd.condutor_id').orderBy([{ column: 'd.data', order: 'desc' }, { column: 'd.id', order: 'desc' }]).limit(500)
+      .leftJoin('usuarios as u', 'u.id', 'd.condutor_id').orderBy([{ column: 'd.data', order: 'desc' }, { column: 'd.id', order: 'desc' }])
       .select('d.id', 'd.filial_id', 'f.nome as filial', 'd.ano', 'd.sequencial', 'd.data', 'd.setor_id', 's.nome as setor', 'd.local', 'd.tema', 'd.status',
         knex.raw('coalesce(u.nome, d.condutor_nome) as condutor'),
         knex.raw('(select count(*)::int from dds_presencas p left join dds_presenca_anulacoes n on n.presenca_id = p.id where p.dds_id = d.id and n.id is null) as presentes'));
@@ -113,7 +114,7 @@ module.exports = {
     if (req.query.hoje === 'true') q.where('d.data', hoje()).where('d.status', 'aberto');
     if (req.query.de && dataValida(req.query.de)) q.where('d.data', '>=', req.query.de);
     if (req.query.ate && dataValida(req.query.ate)) q.where('d.data', '<=', req.query.ate);
-    return res.json((await q).map((d) => ({ ...d, numero: D.numero(d) })));
+    return res.json((await paginar(q, req, res, { limiteAntigo: 500 })).map((d) => ({ ...d, numero: D.numero(d) })));
   },
 
   async show(req, res) {
