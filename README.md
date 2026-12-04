@@ -425,11 +425,14 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
 14. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
 15. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
-16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
+16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em andamento
+   - ✅ login, escolha da filial, "como estava em" uma data, painel de conformidade e tela de pendências de cada módulo, com PDF e Excel
+   - ⏳ cadastros e lançamentos de cada módulo
 
 ## Tecnologias
 
 - **Node.js** + **Express 5**
+- **React 19** + **Vite** + **React Router** no front-end (JavaScript, sem TypeScript)
 - **PostgreSQL** + **Knex** (migrations)
 - **JWT** (`jsonwebtoken`) e **bcrypt** (`bcryptjs`) para autenticação
 - **qrcode** para gerar os QR codes e **html5-qrcode** para a leitura pela câmera
@@ -449,6 +452,14 @@ npm run dev
 ```
 
 Para os e-mails (avisos e "esqueci a senha"), preencha `SMTP_*`, `EMAIL_REMETENTE` e `APP_URL` no `.env`. Todo admin recebe os avisos. Outras pessoas são cadastradas em `POST /avisos/destinatarios`.
+
+### Front-end (React + Vite)
+
+```bash
+npm --prefix web install
+npm run web:dev               # desenvolvimento em http://localhost:5173/app/ (a API precisa estar rodando)
+npm run web:build             # gera web/dist; o servidor passa a entregar em http://localhost:3000/app
+```
 
 O leitor fica em `http://localhost:3000/leitor.html`. No celular, a câmera só abre por **HTTPS**: use o ambiente de produção ou um túnel (por exemplo, `npx localtunnel --port 3000`).
 

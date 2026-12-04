@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 309 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 310 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -234,6 +234,7 @@ São 309 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 |---|---|---|---|
 | GET | `/api/painel/conformidade` | qualquer perfil logado |  |
 | GET | `/api/relatorios-emitidos` | qualquer perfil logado |  |
+| GET | `/api/relatorios/:tipo/dados` | qualquer perfil logado |  |
 | GET | `/api/relatorios/:tipo` | qualquer perfil logado |  |
 
 ## Integridade: fechamento mensal por filial e cadeia de hash da auditoria

@@ -149,6 +149,22 @@ module.exports = {
     return res.type(FORMATOS[formato].mime).send(arquivo);
   },
 
+  // GET /relatorios/:tipo/dados — o mesmo conteúdo do relatório em JSON, para as telas (não é registrado como emitido)
+  async dados(req, res) {
+    const tipo = req.params.tipo;
+    if (!RELATORIOS[tipo]) throw new ErroDeNegocio(404, `Relatório desconhecido. Tipos: ${Object.keys(RELATORIOS).join(', ')}`);
+    const o = opcoes(req);
+    const filiais = await filiaisDoRelatorio(req);
+    const { itens, resumo, textos, gravidade } = await montar(req, tipo, filiais, o);
+    const definicao = RELATORIOS[tipo];
+    const valor = (c, i) => { const v = c.valor(i); return v === undefined || v === null ? null : v instanceof Date ? v.toISOString() : v; };
+    return res.json({
+      tipo, titulo: definicao.titulo, data_base: o.dataBase || hoje(), atual: !o.dataBase, filiais: filiais.map((f) => f.nome), resumo, textos,
+      colunas: definicao.colunas.map((c) => ({ titulo: c.titulo, tipo: c.tipo || 'texto' })),
+      linhas: itens.map((i) => ({ cor: (gravidade && gravidade(i)) || 'verde', situacao: i.situacao || null, celulas: definicao.colunas.map((c) => valor(c, i)) }))
+    });
+  },
+
   // GET /relatorios-emitidos?tipo= — os últimos 200 relatórios das filiais do usuário
   async emitidos(req, res) {
     const q = knex('relatorios_emitidos as r').join('usuarios as u', 'u.id', 'r.emitido_por')

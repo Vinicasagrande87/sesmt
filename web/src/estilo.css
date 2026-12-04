@@ -1,0 +1,105 @@
+:root {
+  --fundo: #f4f6f8;
+  --painel: #ffffff;
+  --texto: #1f2933;
+  --sutil: #616e7c;
+  --borda: #d9e2ec;
+  --primaria: #1f5fa8;
+  --menu: #17212b;
+  --menu-texto: #c7d1db;
+  --verde: #1e8e4e;
+  --amarelo: #c98a04;
+  --vermelho: #c62828;
+  --cinza: #9aa5b1;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  font-size: 15px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.45rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 1.8rem 0 0.8rem; }
+button, input, select { font: inherit; }
+button { cursor: pointer; border: 1px solid var(--borda); background: var(--painel); border-radius: 6px; padding: 0.4rem 0.8rem; }
+button:hover { border-color: var(--primaria); }
+button.primario { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+button.link { border: none; background: none; color: var(--primaria); padding: 0; text-decoration: underline; }
+input, select { border: 1px solid var(--borda); border-radius: 6px; padding: 0.4rem 0.55rem; background: #fff; }
+.sutil { color: var(--sutil); font-size: 0.88em; }
+.erro { color: var(--vermelho); }
+.carregando-tela { display: grid; place-items: center; height: 100vh; color: var(--sutil); }
+
+/* Login */
+.login { min-height: 100vh; display: grid; place-items: center; background: var(--menu); }
+.login-caixa { background: var(--painel); padding: 2rem; border-radius: 10px; width: min(360px, 92vw); display: flex; flex-direction: column; gap: 0.9rem; }
+.login-caixa h1 { color: var(--primaria); }
+.login-caixa label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+
+/* Estrutura */
+.app { display: flex; min-height: 100vh; }
+.menu { width: 250px; flex-shrink: 0; background: var(--menu); color: var(--menu-texto); padding: 1rem 0; overflow-y: auto; height: 100vh; position: sticky; top: 0; }
+.marca { font-weight: 700; color: #fff; font-size: 1.2rem; padding: 0 1.2rem 1rem; }
+.menu a { display: block; color: var(--menu-texto); text-decoration: none; padding: 0.4rem 1.2rem; font-size: 0.92rem; }
+.menu a:hover { background: #22303d; color: #fff; }
+.menu a.active { background: var(--primaria); color: #fff; }
+.grupo-nome { text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; color: #7b8794; padding: 1rem 1.2rem 0.3rem; }
+.conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topo { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; padding: 0.8rem 1.5rem; background: var(--painel); border-bottom: 1px solid var(--borda); }
+.campo-topo { display: flex; flex-direction: column; font-size: 0.78rem; color: var(--sutil); gap: 0.2rem; }
+.usuario { margin-left: auto; display: flex; gap: 0.8rem; align-items: baseline; }
+.pagina { padding: 1.5rem; }
+.titulo-pagina { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.botoes-relatorio { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.aviso-data { background: #fff7e0; border: 1px solid #f0d58a; padding: 0.5rem 0.8rem; border-radius: 6px; }
+
+/* Semáforo */
+.semaforo { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: #fff; white-space: nowrap; }
+.semaforo.verde { background: var(--verde); }
+.semaforo.amarelo { background: var(--amarelo); }
+.semaforo.vermelho { background: var(--vermelho); }
+.semaforo.cinza { background: var(--cinza); }
+.ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.ponto.verde { background: var(--verde); }
+.ponto.amarelo { background: var(--amarelo); }
+.ponto.vermelho { background: var(--vermelho); }
+.txt-amarelo { color: var(--amarelo); }
+.txt-vermelho { color: var(--vermelho); }
+
+/* Painel */
+.resumo-geral { display: flex; gap: 2rem; align-items: center; background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; padding: 1rem 1.4rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.resumo-geral div { display: flex; flex-direction: column; }
+.resumo-geral strong { font-size: 1.5rem; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.8rem; }
+.cartao { background: var(--painel); border: 1px solid var(--borda); border-left: 5px solid var(--cinza); border-radius: 8px; padding: 0.8rem 1rem; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.cartao:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.borda-verde { border-left-color: var(--verde); }
+.borda-amarelo { border-left-color: var(--amarelo); }
+.borda-vermelho { border-left-color: var(--vermelho); }
+.cartao-topo { display: flex; justify-content: space-between; gap: 0.5rem; align-items: flex-start; }
+.cartao-nome { font-weight: 600; }
+.cartao-numeros { display: flex; gap: 0.8rem; font-size: 0.85rem; color: var(--sutil); flex-wrap: wrap; }
+
+/* Listas */
+.filtros { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.filtros input[type='search'] { min-width: 260px; }
+.caixa-marcar { display: flex; gap: 0.4rem; align-items: center; }
+.chips { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+.chip { background: var(--painel); border: 1px solid var(--borda); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.85rem; }
+.tabela-rolagem { overflow-x: auto; background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; }
+.tabela { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.tabela th, .tabela td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
+.tabela th { background: #eef2f6; font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+.tabela tbody tr:hover { background: #f8fafc; }
+.tabela.matriz th { font-size: 0.78rem; white-space: normal; min-width: 80px; }
+.linha-vermelho td:first-child { box-shadow: inset 3px 0 var(--vermelho); }
+.linha-amarelo td:first-child { box-shadow: inset 3px 0 var(--amarelo); }
+.vazio { background: var(--painel); border: 1px dashed var(--borda); padding: 2rem; text-align: center; border-radius: 8px; color: var(--sutil); }
+.rodape-lista { margin-top: 0.5rem; }
+
+@media (max-width: 800px) {
+  .app { flex-direction: column; }
+  .menu { width: 100%; height: auto; position: static; max-height: 40vh; }
+  .usuario { margin-left: 0; }
+}

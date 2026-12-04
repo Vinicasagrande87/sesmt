@@ -230,6 +230,7 @@ routes.post('/equipamento-inspecoes/:id/anular', gestao, EquipamentoIncendioCont
 // Painel de conformidade e relatórios (PDF/Excel com código de verificação; ?data_base= para "como estava")
 routes.get('/painel/conformidade', RelatorioController.painel);
 routes.get('/relatorios-emitidos', RelatorioController.emitidos);
+routes.get('/relatorios/:tipo/dados', RelatorioController.dados);
 routes.get('/relatorios/:tipo', RelatorioController.emitir);
 
 // Integridade: fechamento mensal por filial e cadeia de hash da auditoria

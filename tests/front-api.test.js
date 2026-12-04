@@ -141,3 +141,17 @@ test('docs/API.md está em dia com as rotas', () => {
   const saida = execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'listar-rotas.js'), '--checar'], { encoding: 'utf8' });
   assert.match(saida, /em dia/);
 });
+
+test('/relatorios/:tipo/dados: o conteúdo do relatório em JSON para as telas, sem registrar emissão', async () => {
+  const antes = (await amb.knex('relatorios_emitidos').count('* as n').first()).n;
+  const r = await api('GET', `/api/relatorios/treinamentos/dados?filial_id=${ids.A}&todas=true`, { token: tk.tecA });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.tipo, 'treinamentos');
+  assert.ok(r.body.colunas.length > 0 && r.body.colunas.every((c) => c.titulo && c.tipo));
+  assert.ok(r.body.linhas.every((l) => l.celulas.length === r.body.colunas.length && ['verde', 'amarelo', 'vermelho'].includes(l.cor)));
+  assert.equal((await amb.knex('relatorios_emitidos').count('* as n').first()).n, antes, 'consulta na tela não vira relatório emitido');
+  assert.equal((await api('GET', `/api/relatorios/treinamentos/dados?filial_id=${ids.B}`, { token: tk.tecA })).status, 404, 'filial de fora');
+  assert.equal((await api('GET', '/api/relatorios/xyz/dados', { token: tk.tecA })).status, 404);
+  const c = await api('GET', '/api/relatorios/conformidade/dados', { token: tk.admin });
+  assert.ok(c.body.linhas.length > 0);
+});

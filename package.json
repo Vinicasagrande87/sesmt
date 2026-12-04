@@ -25,7 +25,9 @@
     "db:testar": "node src/database/testar-conexao.js",
     "test": "node --test --test-concurrency=1 tests/",
     "pgr:planilha": "node scripts/pgr-planilha.js",
-    "api:rotas": "node scripts/listar-rotas.js"
+    "api:rotas": "node scripts/listar-rotas.js",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build"
   },
   "overrides": {
     "uuid": "^11.1.1"
