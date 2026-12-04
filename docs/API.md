@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 236 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 248 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -364,6 +364,23 @@ São 236 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/dds/:id/encerrar` | admin, gestor, tecnico |  |
 | POST | `/api/dds/:id/cancelar` | admin, gestor |  |
 | POST | `/api/dds-presencas/:id/anular` | admin, gestor |  |
+
+## SESMT (NR-4): dimensionamento pelo Anexo II, serviços, filiais atendidas, profissionais e registro no gov.br
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/sesmt/dimensionamento` | qualquer perfil logado |  |
+| GET | `/api/sesmt/pendencias` | qualquer perfil logado |  |
+| GET | `/api/sesmt/servicos` | qualquer perfil logado |  |
+| POST | `/api/sesmt/servicos` | admin |  |
+| GET | `/api/sesmt/servicos/:id` | qualquer perfil logado |  |
+| PUT | `/api/sesmt/servicos/:id` | admin |  |
+| POST | `/api/sesmt/servicos/:id/filiais` | admin |  |
+| POST | `/api/sesmt/servicos/:id/profissionais` | admin |  |
+| POST | `/api/sesmt/servicos/:id/registro` | admin |  |
+| POST | `/api/sesmt-servico-filiais/:id/encerrar` | admin |  |
+| PUT | `/api/sesmt-profissionais/:id` | admin |  |
+| POST | `/api/sesmt-profissionais/:id/saida` | admin |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 

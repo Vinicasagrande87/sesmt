@@ -10,6 +10,9 @@ const { situacaoAcoes } = require('./acoes');
 const { situacaoPermissoes } = require('./permissoes');
 const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
+const { situacaoSesmt } = require('./sesmt');
+
+const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
 const ORDEM_COR = ['cinza', 'verde', 'amarelo', 'vermelho'];
 const pior = (a, b) => (ORDEM_COR.indexOf(a) >= ORDEM_COR.indexOf(b) ? a : b);
@@ -98,7 +101,19 @@ const MODULOS = {
     },
     chave: (i) => `${i.situacao === 'em_dia' ? 'ok' : i.situacao}:${i.membro_id || ''}`,
     gravidade: (i) => (i.situacao === 'em_dia' ? null : ['edital_proximo', 'grau_risco_nao_informado'].includes(i.situacao) ? 'amarelo' : 'vermelho')
-  }
+  },
+  // SESMT (NR-4): cada filial tem os seus itens; equipe/coordenação/registro ficam na sede do serviço.
+  // Filial obrigada sem SESMT, ou SESMT com equipe abaixo do Anexo II = vermelho; registro e cadastro incompletos = amarelo.
+  sesmt: {
+    nome: 'SESMT (NR-4)',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoSesmt(db, req.usuario.perfil === 'admin' ? null : req.usuario.filiais, filtros, { dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: chaveSesmt(i) })) };
+    },
+    chave: (i) => chaveSesmt(i),
+    gravidade: (i) => (['em_dia', 'nao_obrigado'].includes(i.situacao) ? null
+      : ['sem_sesmt', 'filial_nao_atendida', 'equipe_incompleta'].includes(i.situacao) ? 'vermelho' : 'amarelo')
+  },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };
 

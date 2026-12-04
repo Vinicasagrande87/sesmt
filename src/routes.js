@@ -34,6 +34,7 @@ const RelatorioController = require('./controllers/RelatorioController');
 const FechamentoController = require('./controllers/FechamentoController');
 const AvisoController = require('./controllers/AvisoController');
 const OpcaoController = require('./controllers/OpcaoController');
+const SesmtController = require('./controllers/SesmtController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -331,6 +332,20 @@ routes.post('/dds/:id/presencas/manual', gestao, DdsController.presencaManual);
 routes.post('/dds/:id/encerrar', operacao, DdsController.encerrar);
 routes.post('/dds/:id/cancelar', gestao, DdsController.cancelar);
 routes.post('/dds-presencas/:id/anular', gestao, DdsController.anularPresenca);
+
+// SESMT (NR-4): dimensionamento pelo Anexo II, serviços, filiais atendidas, profissionais e registro no gov.br
+routes.get('/sesmt/dimensionamento', SesmtController.dimensionamento);
+routes.get('/sesmt/pendencias', SesmtController.pendencias);
+routes.get('/sesmt/servicos', SesmtController.servicos);
+routes.post('/sesmt/servicos', matriz, SesmtController.criarServico);
+routes.get('/sesmt/servicos/:id', SesmtController.servico);
+routes.put('/sesmt/servicos/:id', matriz, SesmtController.alterarServico);
+routes.post('/sesmt/servicos/:id/filiais', matriz, SesmtController.atenderFilial);
+routes.post('/sesmt/servicos/:id/profissionais', matriz, SesmtController.adicionarProfissional);
+routes.post('/sesmt/servicos/:id/registro', matriz, SesmtController.registrar);
+routes.post('/sesmt-servico-filiais/:id/encerrar', matriz, SesmtController.encerrarAtendimento);
+routes.put('/sesmt-profissionais/:id', matriz, SesmtController.alterarProfissional);
+routes.post('/sesmt-profissionais/:id/saida', matriz, SesmtController.saidaProfissional);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

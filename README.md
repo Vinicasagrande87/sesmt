@@ -279,6 +279,22 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - Com meta, a consulta mostra o último DDS e até quando deve haver o próximo, e o DDS da filial inteira conta para todos os setores.
 - **Lista de presença em PDF.** As presenças entram no fechamento mensal.
 
+### SESMT (NR-4)
+- **Dimensionamento pelo Anexo II** (Portaria MTP 2.318/2022), pelo grau de risco da filial e pelo número de trabalhadores:
+  - conta os empregados e também os **terceirizados alocados** em contrato não eventual, salvo os atendidos pelo SESMT da contratada (4.5.2);
+  - aplica o tempo parcial e os grupos de 4.000 acima de 5.000 trabalhadores.
+- **Modalidade por UF:**
+  - filial que se enquadra sozinha precisa de SESMT **individual**;
+  - se outras filiais da UF não se enquadram, o serviço é **regionalizado** e as atende (4.4.3);
+  - se nenhuma se enquadra mas a soma da UF chega ao Anexo II, o serviço é **estadual** (4.4.4);
+  - na soma, ME e EPP de grau de risco 1 e 2 contam pela metade (4.5.3.1).
+- **Serviços com filiais atendidas e profissionais:**
+  - registro profissional, CPF e carga horária: técnico e auxiliar de enfermagem com 44 h; engenheiro, médico e enfermeiro com 15 h (parcial) ou 30 h (integral), que pode ser dividido entre dois profissionais;
+  - um coordenador por serviço;
+  - auxiliar de enfermagem marcado com *** no Anexo II pode ser trocado por enfermeiro em tempo parcial.
+- **Registro no gov.br (4.6):** fica pendente se a equipe ou as filiais atendidas mudarem depois da última atualização.
+- **Pendências:** filial obrigada sem SESMT, filial não atendida, equipe abaixo do Anexo II, sem coordenador, profissional sem registro e registro no gov.br pendente. Também entram no semáforo e no relatório PDF/Excel, com "como estava em".
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -327,8 +343,9 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 6. ~~**PPCI por prédio:** projeto aprovado, alvará, projeto x instalado, manutenção de extintores e inspeção mensal por QR~~ ✅ concluída
 7. ~~**Relatórios:** PDF e Excel com código de verificação, situação "como estava em uma data" e painel de conformidade~~ ✅ concluída
 8. ~~**Encadeamento por hash e fechamento mensal:** prova de que nada foi alterado depois~~ ✅ concluída
-9. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): API já preparada, telas em andamento
-10. Depois do front, cada módulo novo já vem com a sua tela: dimensionamento do SESMT (NR-4), laudos (LTCAT, insalubridade e periculosidade), NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+9. ~~**SESMT (NR-4):** dimensionamento pelo Anexo II, modalidade por UF, equipe e registro no gov.br~~ ✅ concluída
+10. Próximos módulos do backend: laudos (LTCAT, insalubridade e periculosidade), NR-13, inspeções configuráveis, brigada e simulados, produtos químicos (FDS) e eSocial (S-2210, S-2220, S-2240)
+11. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
 
@@ -364,7 +381,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA e DDS;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS e SESMT (NR-4);
 - apaga tudo no fim.
 
 ## Principais rotas

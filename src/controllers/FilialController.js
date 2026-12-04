@@ -5,13 +5,16 @@ const { noEscopo, exigirFilial } = require('../utils/escopo');
 const { UFS, somenteDigitos, cnpjValido, pegar, exigirCampos } = require('../utils/validacao');
 
 const CAMPOS = ['nome', 'tipo', 'matriz', 'cnpj', 'razao_social', 'uf', 'cidade', 'codigo_ibge',
-  'bairro', 'cep', 'logradouro', 'numero', 'complemento', 'ativa', 'grau_risco'];
+  'bairro', 'cep', 'logradouro', 'numero', 'complemento', 'ativa', 'grau_risco', 'porte'];
 
 function normalizar(dados) {
   if (dados.grau_risco !== undefined && dados.grau_risco !== null) {
     const grau = Number(dados.grau_risco);
     if (![1, 2, 3, 4].includes(grau)) throw new ErroDeNegocio(400, 'grau_risco deve ser 1, 2, 3 ou 4');
     dados.grau_risco = grau;
+  }
+  if (dados.porte !== undefined && dados.porte !== null) {
+    if (!['me', 'epp', 'demais'].includes(dados.porte)) throw new ErroDeNegocio(400, 'porte deve ser me, epp ou demais');
   }
   if (dados.cnpj !== undefined) {
     dados.cnpj = somenteDigitos(dados.cnpj);

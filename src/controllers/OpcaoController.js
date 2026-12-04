@@ -14,6 +14,7 @@ const permissoes = require('../services/permissoes');
 const pgr = require('../services/pgr');
 const ppci = require('../services/ppci');
 const terceiros = require('../services/terceiros');
+const sesmt = require('../services/sesmt');
 const { RELATORIOS, SITUACOES, CORES } = require('../relatorios/definicoes');
 
 const ROTULOS_PERFIL = {
@@ -67,6 +68,7 @@ function montarOpcoes() {
     terceiros: { docs_empresa: terceiros.DOCS_EMPRESA, docs_trabalhador: terceiros.DOCS_TRABALHADOR },
     cipa: { cargos: cipa.CARGOS },
     dds: { frequencias: dds.FREQUENCIAS },
+    sesmt: { funcoes: sesmt.FUNCOES, modalidades: sesmt.MODALIDADES, portes: sesmt.PORTES, situacoes: comRotulos(sesmt.SITUACOES) },
     relatorios: Object.fromEntries(Object.entries(RELATORIOS).map(([k, v]) => [k, v.titulo])),
     conformidade: { modulos: Object.fromEntries(Object.entries(conformidade.MODULOS).map(([k, v]) => [k, v.nome])), cores: CORES },
     situacoes: SITUACOES

@@ -31,7 +31,11 @@ const SITUACOES = {
   // CIPA
   grau_risco_nao_informado: 'Grau de risco da filial não informado', sem_cipa: 'Precisa de CIPA e não tem mandato',
   sem_designado: 'Precisa de designado e não tem', composicao_incompleta: 'Composição incompleta', membro_sem_treinamento: 'Membro sem treinamento NR-5',
-  reuniao_atrasada: 'Reunião mensal atrasada', edital_atrasado: 'Edital da eleição atrasado', edital_proximo: 'Edital da eleição: prazo chegando'
+  reuniao_atrasada: 'Reunião mensal atrasada', edital_atrasado: 'Edital da eleição atrasado', edital_proximo: 'Edital da eleição: prazo chegando',
+  // SESMT (NR-4)
+  sem_sesmt: 'Obrigada a ter SESMT e não tem', filial_nao_atendida: 'Filial não atendida por SESMT', equipe_incompleta: 'Equipe abaixo do Anexo II',
+  sem_coordenador: 'SESMT sem coordenador', profissional_sem_registro: 'Profissional sem CPF ou registro', registro_gov_pendente: 'Registro no gov.br pendente',
+  nao_obrigado: 'Não obrigada'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -189,6 +193,19 @@ const RELATORIOS = {
       { titulo: 'Prazo', largura: 60, valor: (i) => i.vencimento, tipo: 'data' }
     ]
   }
+};
+
+RELATORIOS.sesmt = {
+  titulo: 'SESMT (NR-4)',
+  modulo: MODULOS.sesmt,
+  colunas: [
+    { titulo: 'Filial', largura: 120, valor: (i) => i.filial },
+    { titulo: 'UF', largura: 30, valor: (i) => i.uf },
+    { titulo: 'Trabalhadores', largura: 65, valor: (i) => i.trabalhadores },
+    { titulo: 'Serviço', largura: 120, valor: (i) => i.servico || '' },
+    { titulo: 'Situação', largura: 140, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Detalhe', largura: 287, valor: (i) => [i.profissional, i.detalhe].filter(Boolean).join(': ') }
+  ]
 };
 
 module.exports = { RELATORIOS, SITUACOES, rotulo, CORES, NOTA_LANCADO_DEPOIS };

@@ -69,6 +69,12 @@ function lerData(valor, nome, { obrigatoria = true, futura = false } = {}) {
   return valor;
 }
 
+function lerBooleano(valor, nome) {
+  if (valor === undefined) return undefined;
+  if (typeof valor !== 'boolean') throw new ErroDeNegocio(400, `${nome} deve ser true ou false`);
+  return valor;
+}
+
 module.exports = {
   // GET /terceiros/empresas?cnpj= — com cnpj, procura em todo o grupo (para não cadastrar duas vezes)
   async empresas(req, res) {
@@ -172,7 +178,9 @@ module.exports = {
       const [c] = await trx('terceiro_contratos').insert({
         empresa_id: e.id, filial_id: Number(b.filial_id), numero: texto(b.numero, 40), objeto, inicio, fim,
         responsavel_id: responsavelId, responsavel_nome: responsavelId ? null : texto(b.responsavel_nome, 200),
-        treinamentos_exigidos: JSON.stringify((await validarTreinamentos(trx, b.treinamentos_exigidos)) || []), criado_por: req.usuario.id
+        treinamentos_exigidos: JSON.stringify((await validarTreinamentos(trx, b.treinamentos_exigidos)) || []), criado_por: req.usuario.id,
+        trabalho_eventual: lerBooleano(b.trabalho_eventual, 'trabalho_eventual') ?? false,
+        atendido_sesmt_contratada: lerBooleano(b.atendido_sesmt_contratada, 'atendido_sesmt_contratada') ?? false
       }).returning('*');
       await auditar(trx, req, { acao: 'criar_contrato_terceiro', tabela: 'terceiro_contratos', registro_id: c.id, filial_id: c.filial_id, depois: c });
       return c;
@@ -196,6 +204,11 @@ module.exports = {
       }
       const treinos = await validarTreinamentos(trx, b.treinamentos_exigidos);
       if (treinos) d.treinamentos_exigidos = JSON.stringify(treinos);
+      // Entram ou não no dimensionamento do SESMT da contratante (NR-4, 4.5.2)
+      for (const campo of ['trabalho_eventual', 'atendido_sesmt_contratada']) {
+        const v = lerBooleano(b[campo], campo);
+        if (v !== undefined) d[campo] = v;
+      }
       if (!Object.keys(d).length) throw new ErroDeNegocio(400, 'Nada para alterar');
       const [novo] = await trx('terceiro_contratos').where({ id: c.id }).update({ ...d, updated_at: trx.fn.now() }).returning('*');
       await auditar(trx, req, { acao: 'alterar_contrato_terceiro', tabela: 'terceiro_contratos', registro_id: c.id, filial_id: c.filial_id, antes: c, depois: novo });
