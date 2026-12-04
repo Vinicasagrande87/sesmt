@@ -463,6 +463,12 @@ npm run web:dev               # desenvolvimento em http://localhost:5173/app/ (a
 npm run web:build             # gera web/dist; o servidor passa a entregar em http://localhost:3000/app
 ```
 
+### Publicação (Vercel + Supabase)
+
+O `vercel.json` publica tudo como uma função só (`api/index.js` carrega a mesma aplicação Express), com o front já compilado. Como não há servidor ligado o tempo todo, a selagem da auditoria e os avisos semanais rodam pelo Vercel Cron em `/cron/diario` (uma vez por dia, protegido por `CRON_SECRET`).
+
+Variáveis no Vercel: `NODE_ENV=production`, `DATABASE_URL` (pooler do Supabase, modo *transaction*, porta 6543), `DB_POOL_MAX=3`, `DB_SSL_REJECT_UNAUTHORIZED=false` (o certificado do pooler não é de uma autoridade pública), `JWT_SECRET`, `CRON_SECRET`, `APP_URL` e, se quiser e-mail, as `SMTP_*`. As migrations e o primeiro admin rodam da sua máquina, com a `DATABASE_URL` do banco de produção no `.env`.
+
 O leitor fica em `http://localhost:3000/leitor.html`. No celular, a câmera só abre por **HTTPS**: use o ambiente de produção ou um túnel (por exemplo, `npx localtunnel --port 3000`).
 
 ### Testes

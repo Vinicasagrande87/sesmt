@@ -298,11 +298,12 @@ function semanaIso(data) {
 
 // Envio automático semanal: no dia AVISOS_DIA_SEMANA (1 = segunda, padrão) a partir de AVISOS_HORA (7h, Brasília).
 // Se o servidor estiver fora do ar na hora, sai assim que voltar, na mesma semana.
-function iniciarAgendador(db) {
-  if (process.env.AVISOS_AUTOMATICOS === 'false') return null;
+// Manda os avisos da semana se já passou da hora marcada e ainda não foram (o envio é único por semana)
+function verificarAvisos(db) {
+  if (process.env.AVISOS_AUTOMATICOS === 'false') return Promise.resolve();
   const dia = Number(process.env.AVISOS_DIA_SEMANA || 1);
   const hora = Number(process.env.AVISOS_HORA || 7);
-  const verificar = async () => {
+  return (async () => {
     if (!emailAtivo()) return;
     const agora = new Date();
     const partes = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: 'numeric', hourCycle: 'h23' })
@@ -318,12 +319,16 @@ function iniciarAgendador(db) {
     } catch (erro) {
       console.warn(`Avisos de vencimento não enviados: ${erro.message}`);
     }
-  };
-  verificar();
-  return setInterval(verificar, 30 * 60 * 1000).unref();
+  })();
+}
+
+function iniciarAgendador(db) {
+  if (process.env.AVISOS_AUTOMATICOS === 'false') return null;
+  verificarAvisos(db);
+  return setInterval(() => verificarAvisos(db), 30 * 60 * 1000).unref();
 }
 
 module.exports = {
   janela, montarAvisos, destinatarios, destinatariosDaRodada, itensDe, montarEmail, enviarAvisos, notificarOcorrencia, notificarResponsavel,
-  semanaIso, iniciarAgendador
+  semanaIso, iniciarAgendador, verificarAvisos
 };

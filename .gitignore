@@ -3,4 +3,5 @@ node_modules/
 npm-debug.log
 ds_store
 dist/
-build
+build.vercel-estatico/
+.vercel

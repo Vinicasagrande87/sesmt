@@ -8,7 +8,9 @@ const helmet = require('helmet');
 const routes = require('./routes');
 const knex = require('./database/db');
 const { tratarErros } = require('./utils/erros');
-const { agendarSelagem } = require('./services/integridade');
+const crypto = require('crypto');
+const { agendarSelagem, selarAuditoria } = require('./services/integridade');
+const { verificarAvisos } = require('./services/avisos');
 
 const app = express();
 
@@ -76,6 +78,22 @@ app.get('/status', async (req, res) => {
     return res.json({ api: 'ok', banco: 'ok' });
   } catch (error) {
     return res.status(503).json({ api: 'ok', banco: 'indisponível' });
+  }
+});
+
+// Tarefa diária na hospedagem sem servidor fixo (Vercel Cron): sela a auditoria pendente e manda os avisos da semana.
+// Só com o segredo CRON_SECRET (o Vercel manda em Authorization: Bearer <segredo>).
+app.get('/cron/diario', async (req, res, next) => {
+  const segredo = process.env.CRON_SECRET;
+  const recebido = Buffer.from(String(req.headers.authorization || ''));
+  const esperado = Buffer.from(`Bearer ${segredo}`);
+  if (!segredo || recebido.length !== esperado.length || !crypto.timingSafeEqual(recebido, esperado)) return res.status(401).json({ error: 'Não autorizado' });
+  try {
+    await selarAuditoria(knex);
+    await verificarAvisos(knex);
+    return res.json({ ok: true });
+  } catch (erro) {
+    return next(erro);
   }
 });
 

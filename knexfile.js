@@ -14,7 +14,7 @@ function conexao() {
 
 const base = {
   client: 'pg',
-  pool: { min: 0, max: 10 },
+  pool: { min: 0, max: Number(process.env.DB_POOL_MAX || 10) },
   migrations: {
     directory: './src/database/migrations',
     tableName: 'knex_migrations'
