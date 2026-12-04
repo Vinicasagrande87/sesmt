@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 301 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 309 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -459,6 +459,19 @@ São 301 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/produtos-quimicos/:id/fds` | admin, gestor, tecnico |  |
 | POST | `/api/produto-fds/:id/anular` | admin, gestor |  |
 | GET | `/api/produto-fds/:id/arquivo` | qualquer perfil logado |  |
+
+## eSocial SST: S-2210, S-2220 e S-2240 (XML para o software de envio) e acompanhamento dos retornos
+
+| Método | Rota | Quem pode | Observação |
+|---|---|---|---|
+| GET | `/api/esocial/config/:filial_id` | qualquer perfil logado |  |
+| PUT | `/api/esocial/config/:filial_id` | admin, gestor |  |
+| GET | `/api/esocial/pendencias` | qualquer perfil logado |  |
+| GET | `/api/esocial/eventos` | qualquer perfil logado |  |
+| POST | `/api/esocial/eventos` | admin, gestor, tecnico, saude |  |
+| GET | `/api/esocial/eventos/:id` | qualquer perfil logado |  |
+| GET | `/api/esocial/eventos/:id/xml` | qualquer perfil logado |  |
+| POST | `/api/esocial/eventos/:id/retorno` | admin, gestor, tecnico, saude |  |
 
 ## Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 

@@ -49,7 +49,10 @@ const SITUACOES = {
   sem_brigada: 'PPCI prevê brigada e não há', brigada_insuficiente: 'Brigada abaixo do mínimo', brigadista_sem_treinamento: 'Brigadista sem treinamento válido',
   simulado_atrasado: 'Simulado atrasado', treinamento_vencendo: 'Treinamento vencendo', simulado_vencendo: 'Simulado chegando',
   // Produtos químicos
-  sem_fds: 'Sem FDS', classificacao_incompleta: 'Classificação GHS incompleta', fds_revisao_antiga: 'FDS com mais de 5 anos', fds_revisao_chegando: 'FDS chegando a 5 anos'
+  sem_fds: 'Sem FDS', classificacao_incompleta: 'Classificação GHS incompleta', fds_revisao_antiga: 'FDS com mais de 5 anos', fds_revisao_chegando: 'FDS chegando a 5 anos',
+  // eSocial
+  envio_atrasado: 'Envio atrasado', rejeitado: 'Rejeitado pelo eSocial', dados_incompletos: 'Faltam dados para gerar', a_enviar: 'A enviar (no prazo)',
+  aguardando_retorno: 'Enviado, aguardando retorno'
 };
 const rotulo = (s) => SITUACOES[s] || s;
 const CORES = { verde: 'Verde', amarelo: 'Amarelo', vermelho: 'Vermelho', cinza: 'Sem dados' };
@@ -286,6 +289,20 @@ RELATORIOS.produtos_quimicos = {
     { titulo: 'Situação', largura: 120, valor: (i) => rotulo(i.situacao) },
     { titulo: 'Detalhe', largura: 112, valor: (i) => i.detalhe || '' },
     { titulo: 'Revisar até', largura: 70, valor: (i) => i.vencimento, tipo: 'data' }
+  ]
+};
+
+RELATORIOS.esocial = {
+  titulo: 'eSocial SST — S-2210, S-2220 e S-2240',
+  modulo: MODULOS.esocial,
+  colunas: [
+    { titulo: 'Filial', largura: 100, valor: (i) => i.filial },
+    { titulo: 'Evento', largura: 45, valor: (i) => i.tipo },
+    { titulo: 'Funcionário', largura: 140, valor: (i) => i.funcionario },
+    { titulo: 'Referência', largura: 65, valor: (i) => i.data_referencia, tipo: 'data' },
+    { titulo: 'Situação', largura: 130, valor: (i) => rotulo(i.situacao) },
+    { titulo: 'Detalhe', largura: 217, valor: (i) => i.detalhe || '' },
+    { titulo: 'Prazo', largura: 65, valor: (i) => i.vencimento, tipo: 'data' }
   ]
 };
 

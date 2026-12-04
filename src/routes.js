@@ -40,6 +40,7 @@ const Nr13Controller = require('./controllers/Nr13Controller');
 const ChecklistController = require('./controllers/ChecklistController');
 const BrigadaController = require('./controllers/BrigadaController');
 const ProdutoQuimicoController = require('./controllers/ProdutoQuimicoController');
+const EsocialController = require('./controllers/EsocialController');
 const { autenticar, permitir } = require('./middlewares/auth');
 
 // Quem pode o quê (o filtro por filial é feito dentro de cada controller)
@@ -414,6 +415,16 @@ routes.put('/produtos-quimicos/:id', gestao, ProdutoQuimicoController.update);
 routes.post('/produtos-quimicos/:id/fds', operacao, ProdutoQuimicoController.incluirFds);
 routes.post('/produto-fds/:id/anular', gestao, ProdutoQuimicoController.anularFds);
 routes.get('/produto-fds/:id/arquivo', ProdutoQuimicoController.arquivoFds);
+
+// eSocial SST: S-2210, S-2220 e S-2240 (XML para o software de envio) e acompanhamento dos retornos
+routes.get('/esocial/config/:filial_id', EsocialController.config);
+routes.put('/esocial/config/:filial_id', gestao, EsocialController.salvarConfig);
+routes.get('/esocial/pendencias', EsocialController.pendencias);
+routes.get('/esocial/eventos', EsocialController.index);
+routes.post('/esocial/eventos', permitir('admin', 'gestor', 'tecnico', 'saude'), EsocialController.gerar);
+routes.get('/esocial/eventos/:id', EsocialController.show);
+routes.get('/esocial/eventos/:id/xml', EsocialController.baixarXml);
+routes.post('/esocial/eventos/:id/retorno', permitir('admin', 'gestor', 'tecnico', 'saude'), EsocialController.retorno);
 
 // Horas trabalhadas por filial e mês (base da taxa de frequência e de gravidade das ocorrências)
 routes.get('/horas-trabalhadas', OcorrenciaController.horas);

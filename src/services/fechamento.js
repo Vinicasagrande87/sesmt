@@ -50,6 +50,8 @@ const FONTES = {
   // FDS é do catálogo do grupo: entra no fechamento das filiais que já usavam o produto quando foi lançada
   produto_fds: { quando: 'created_at', filiais: 'select l.filial_id from produto_locais l where l.produto_id = t.produto_id and l.created_at <= t.created_at' },
   produto_fds_anulacoes: { quando: 'created_at', filiais: 'select l.filial_id from produto_fds d join produto_locais l on l.produto_id = d.produto_id where d.id = t.fds_id and l.created_at <= t.created_at' },
+  esocial_eventos: { quando: 'created_at', filial: 't.filial_id' },
+  esocial_retornos: { quando: 'created_at', filial: '(select e.filial_id from esocial_eventos e where e.id = t.evento_id)' },
   cats: { quando: 'created_at', filial: 't.filial_id' },
   cat_anulacoes: { quando: 'created_at', filial: '(select c.filial_id from cats c where c.id = t.cat_id)' },
   ocorrencia_testemunhas: { quando: 'created_at', filial: '(select o.filial_id from ocorrencias o where o.id = t.ocorrencia_id)' },

@@ -16,6 +16,7 @@ const { situacaoNr13 } = require('./nr13');
 const { situacaoChecklists } = require('./checklists');
 const { situacaoBrigada } = require('./brigada');
 const { situacaoProdutos } = require('./produtosQuimicos');
+const { situacaoEsocial } = require('./esocial');
 
 const chaveSesmt = (i) => `${['em_dia', 'nao_obrigado'].includes(i.situacao) ? 'ok' : i.situacao}:${i.servico_id || ''}:${i.profissional_id || ''}`;
 
@@ -169,6 +170,16 @@ const MODULOS = {
     },
     chave: (i) => `l${i.local_id}`,
     gravidade: (i) => (i.situacao === 'em_dia' ? null : i.situacao === 'sem_fds' && i.perigoso ? 'vermelho' : 'amarelo')
+  },
+  // eSocial SST (só filiais configuradas): envio atrasado, rejeitado ou dados faltando depois do prazo = vermelho
+  esocial: {
+    nome: 'eSocial SST (S-2210, S-2220, S-2240)',
+    async calcular(db, req, filtros, o) {
+      const itens = await situacaoEsocial(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
+      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `${i.tipo}:${i.origem_id}` })) };
+    },
+    chave: (i) => `${i.tipo}:${i.origem_id}`,
+    gravidade: (i) => (i.situacao === 'em_dia' ? null : i.situacao === 'envio_atrasado' || i.situacao === 'rejeitado' || (i.situacao === 'dados_incompletos' && i.atrasado) ? 'vermelho' : 'amarelo')
   },
   // DDS não entra no semáforo: é feito conforme a necessidade, sem obrigatoriedade (ver services/dds.js)
 };

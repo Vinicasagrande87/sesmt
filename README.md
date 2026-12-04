@@ -356,6 +356,21 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
   - amarelo: classificação incompleta para o rótulo, FDS com mais de 5 anos ou chegando lá, produto não perigoso sem FDS.
 - **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal (a FDS entra no fechamento das filiais que usam o produto).
 
+### eSocial SST (S-2210, S-2220, S-2240)
+- **Configuração por filial** (gestão): ambiente (produção restrita por padrão), início da obrigatoriedade, médico responsável pelo PCMSO e responsável pelos registros ambientais. Filial sem configuração não é cobrada.
+- **Eventos gerados a partir do que já está no sistema:**
+  - **S-2210 (CAT):** da vítima empregada da ocorrência, com os códigos das tabelas 13 a 17, local, horário e atestado;
+  - **S-2220 (ASO):** tipo do exame, resultado, exames (avaliação clínica por padrão) e médicos. Só o perfil de saúde gera e baixa;
+  - **S-2240 (agentes nocivos):** setor, função e agentes do LTCAT vigente, com avaliação, EPI (CA e as condições da NR-6) e responsável. Sem exposição: código 09.01.001.
+- **O que falta para gerar** aparece na pendência (CPF, matrícula, códigos, responsáveis), antes do prazo.
+- **XML guardado** com a impressão digital e só aceita inclusão. Sai sem assinatura: o software de envio assina com o certificado do empregador e valida no XSD oficial. A versão do leiaute fica em uma constante (`VERSAO_LEIAUTE`).
+- **Retorno do envio:** enviado, aceito com recibo ou rejeitado com a mensagem. CAT aceita fica registrada na ocorrência. Evento aceito pode ser retificado.
+- **Prazos:**
+  - S-2210: 1º dia útil seguinte ao acidente; no óbito, de imediato;
+  - S-2220: dia 15 do mês seguinte ao ASO;
+  - S-2240: dia 15 do mês seguinte ao início da condição. Uma mudança de setor, de função ou do LTCAT com outros agentes cria uma nova obrigação.
+- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos e fechamento mensal.
+
 ### Estrutura e controle
 - **Estrutura multi-filial:** matriz → filiais (cada uma com CNPJ próprio, UF, cidade e bairro) → prédios e setores. Funções num catálogo único do grupo.
 - **Permissões por perfil e por filial:**
@@ -410,7 +425,7 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 12. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
 13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
 14. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
-15. Próximo módulo do backend: eSocial (S-2210, S-2220, S-2240)
+15. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
 16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): a API já está preparada
 
 ## Tecnologias
@@ -447,7 +462,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada e produtos químicos;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada, produtos químicos e eSocial;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -583,6 +598,9 @@ Para o front:
 | POST | `/produtos-quimicos/:id/fds` | FDS em PDF (+ `/produto-fds/:id/anular`, `/produto-fds/:id/arquivo`) |
 | GET | `/produtos-quimicos/pendencias` | Sem FDS, classificação incompleta, FDS antiga |
 | GET | `/fds/:codigo` | Público (QR do local): classificação e FDS vigente (+ `/pdf`) |
+| GET/PUT | `/esocial/config/:filial_id` | Ambiente, início da obrigatoriedade e responsáveis |
+| GET/POST | `/esocial/eventos` | Gera S-2210, S-2220 ou S-2240 (+ `/:id`, `/:id/xml`, `/:id/retorno`) |
+| GET | `/esocial/pendencias` | A enviar, atrasado, rejeitado, faltando dados |
 
 Todas as rotas, exceto `/ping`, `/auth/login` (e recuperação de senha), `/verificar/:codigo` e `/fds/:codigo`, exigem o cabeçalho `Authorization: Bearer <token>`.
 

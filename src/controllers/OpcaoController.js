@@ -20,6 +20,7 @@ const nr13 = require('../services/nr13');
 const checklists = require('../services/checklists');
 const brigada = require('../services/brigada');
 const produtos = require('../services/produtosQuimicos');
+const esocial = require('../services/esocial');
 const { RELATORIOS, SITUACOES, CORES } = require('../relatorios/definicoes');
 
 const ROTULOS_PERFIL = {
@@ -84,6 +85,7 @@ function montarOpcoes() {
     checklists: { respostas: checklists.RESPOSTAS, situacoes: comRotulos(checklists.SITUACOES) },
     brigada: { funcoes: brigada.FUNCOES, tipos_simulado: brigada.TIPOS_SIMULADO, situacoes: comRotulos(brigada.SITUACOES) },
     produtos_quimicos: { pictogramas: produtos.PICTOGRAMAS, palavras: produtos.PALAVRAS, estados: produtos.ESTADOS, unidades: produtos.UNIDADES, situacoes: comRotulos(produtos.SITUACOES) },
+    esocial: { eventos: esocial.TIPOS, retornos: esocial.RETORNOS, versao_leiaute: esocial.VERSAO_LEIAUTE, epi_compl: esocial.EPI_COMPL, situacoes: comRotulos(esocial.SITUACOES) },
     sesmt: { funcoes: sesmt.FUNCOES, modalidades: sesmt.MODALIDADES, portes: sesmt.PORTES, situacoes: comRotulos(sesmt.SITUACOES) },
     relatorios: Object.fromEntries(Object.entries(RELATORIOS).map(([k, v]) => [k, v.titulo])),
     conformidade: { modulos: Object.fromEntries(Object.entries(conformidade.MODULOS).map(([k, v]) => [k, v.nome])), cores: CORES },
