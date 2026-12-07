@@ -4,6 +4,7 @@ export const GRUPOS = [
   {
     nome: 'Pessoas',
     modulos: [
+      { chave: 'filiais', nome: 'Filiais', descricao: 'Unidades e filiais: cadastro, edição e desativação' },
       { chave: 'treinamentos', nome: 'Treinamentos', descricao: 'Treinamentos exigidos por função e vencimentos' },
       { chave: 'asos', nome: 'ASO', descricao: 'Exames ocupacionais (NR-7) e vencimentos', ilustracao: 'saude' },
       { chave: 'ordens_servico', nome: 'PGR', descricao: 'Ordens de serviço com ciência do funcionário (NR-1)' },
