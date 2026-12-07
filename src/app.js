@@ -64,7 +64,11 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 const pastaDoFront = path.join(__dirname, '..', 'web', 'dist');
 if (fs.existsSync(path.join(pastaDoFront, 'index.html'))) {
   app.use('/app', express.static(pastaDoFront, { index: false }));
-  app.get(['/app', '/app/{*tela}'], (req, res) => res.sendFile(path.join(pastaDoFront, 'index.html')));
+  // index.html nunca em cache: no Vercel todo arquivo tem a mesma data e o mesmo tamanho a cada versão,
+  // então o ETag não muda e o navegador ficaria com a página antiga (os assets têm hash no nome e podem ficar em cache)
+  app.get(['/app', '/app/{*tela}'], (req, res) => res.sendFile(path.join(pastaDoFront, 'index.html'), {
+    etag: false, lastModified: false, headers: { 'Cache-Control': 'no-store' }
+  }));
 }
 
 app.get('/', (req, res) => {
