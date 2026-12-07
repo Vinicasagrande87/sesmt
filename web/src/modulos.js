@@ -17,7 +17,6 @@ export const GRUPOS = [
     modulos: [
       { chave: 'laudos', nome: 'Laudos', descricao: 'LTCAT, insalubridade (NR-15) e periculosidade (NR-16)' },
       { chave: 'produtos_quimicos', nome: 'FDS', descricao: 'Produtos químicos e fichas de segurança (NR-26)' },
-      { chave: 'nr13', nome: 'NR-13', descricao: 'Caldeiras, vasos de pressão, tubulações e tanques' },
       { chave: 'checklists', nome: 'Inspeções', descricao: 'Rotinas de inspeção com checklist' }
     ]
   },
@@ -32,8 +31,6 @@ export const GRUPOS = [
     nome: 'Gestão',
     modulos: [
       { chave: 'ocorrencias', nome: 'Ocorrências', descricao: 'Acidentes, CAT e investigação' },
-      { chave: 'acoes', nome: 'Plano de ação', descricao: 'Ações corretivas e prazos' },
-      { chave: 'permissoes', nome: 'Permissões de trabalho', descricao: 'Altura, espaço confinado, a quente e elétrica' },
       { chave: 'cipa', nome: 'CIPA', descricao: 'Mandato, reuniões e treinamento (NR-5)' },
       { chave: 'sesmt', nome: 'SESMT', descricao: 'Dimensionamento e equipe (NR-4)' },
       { chave: 'esocial', nome: 'eSocial', descricao: 'Eventos S-2210, S-2220 e S-2240' }

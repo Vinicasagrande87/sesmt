@@ -94,14 +94,6 @@ export const ocorrencias = {
         const i = l.investigacao || {};
         return { ...i, data_inicio: i.data_inicio || hoje(), equipe: (i.equipe || []).join(', '), causas: (i.causas || []).map((c) => ({ tipo: c.tipo, categoria: c.categoria || '', descricao: c.descricao })) };
       } },
-    { rotulo: 'Abrir ação', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => l.status !== 'cancelada', rota: () => '/acoes',
-      campos: [
-        { nome: 'titulo', rotulo: 'Ação', obrigatorio: true }, { nome: 'prazo', rotulo: 'Prazo', tipo: 'data', obrigatorio: true },
-        { nome: 'tipo_medida', rotulo: 'Tipo de medida', tipo: 'select', opcoes: 'acoes.tipos_medida', obrigatorio: true },
-        { nome: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: 'acoes.prioridades', padrao: 'media' },
-        { nome: 'responsavel_id', rotulo: 'Responsável', tipo: 'select', fonte: 'usuarios' }, { nome: 'responsavel_nome', rotulo: 'Responsável (nome)' }
-      ],
-      transformar: (c, v, l) => ({ ...c, filial_id: l.filial_id, origem_tipo: 'ocorrencia', origem_id: l.id }) },
     { rotulo: 'Anexar', soNoDetalhe: true, quem: P.CADASTRO, mostrar: (l) => l.status !== 'cancelada', rota: (l) => `/ocorrencias/${l.id}/anexos`,
       campos: [{ nome: 'descricao', rotulo: 'Descrição', obrigatorio: true }, arquivo()] },
     { rotulo: 'Concluir', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => !['concluida', 'cancelada'].includes(l.status), rota: (l) => `/ocorrencias/${l.id}/concluir`,
