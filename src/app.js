@@ -81,6 +81,23 @@ app.get('/status', async (req, res) => {
   }
 });
 
+// Logo da instituição (sem login, aparece na tela de entrada). Fica no banco, fora do repositório:
+// gravado com "npm run enviar-marca -- logo.png simbolo.png". Sem logo gravado: 404 e o front mostra o escudo.
+const CONTEXTO_MARCA = { logo: 'marca_logo', simbolo: 'marca_simbolo' };
+app.get('/marca/:tipo', async (req, res, next) => {
+  const contexto = CONTEXTO_MARCA[req.params.tipo];
+  if (!contexto) return res.status(404).end();
+  try {
+    const arq = await knex('arquivos').where({ contexto }).orderBy('created_at', 'desc').first('tipo_mime', 'conteudo', 'sha256');
+    if (!arq || !arq.conteudo) return res.status(404).end();
+    res.set({ 'Content-Type': arq.tipo_mime, 'Cache-Control': 'public, max-age=86400', ETag: `"${arq.sha256}"` });
+    if (req.headers['if-none-match'] === `"${arq.sha256}"`) return res.status(304).end();
+    return res.send(arq.conteudo);
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
 // Tarefa diária na hospedagem sem servidor fixo (Vercel Cron): sela a auditoria pendente e manda os avisos da semana.
 // Só com o segredo CRON_SECRET (o Vercel manda em Authorization: Bearer <segredo>).
 app.get('/cron/diario', async (req, res, next) => {

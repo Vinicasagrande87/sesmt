@@ -20,9 +20,13 @@ export function atalhoDe(chave) {
   return { ...m, para: `/modulo/${m.chave}`, Icone: ICONE_GRUPO[g.nome] || IconePrancheta };
 }
 
-// Logo da instituição: vem de VITE_LOGO_URL (configurado fora do repositório); sem ele, o escudo dourado
-const LOGO = import.meta.env.VITE_LOGO_URL;
-const Logo = () => (LOGO ? <img src={LOGO} alt="" /> : <IconeEscudo />);
+// Logo da instituição: gravado no banco (npm run enviar-marca) e servido em /marca/simbolo, ou VITE_LOGO_URL;
+// se não houver, o escudo dourado
+const LOGO = import.meta.env.VITE_LOGO_URL || '/marca/simbolo';
+function Logo() {
+  const [falhou, setFalhou] = useState(false);
+  return falhou ? <IconeEscudo /> : <img src={LOGO} alt="" onError={() => setFalhou(true)} />;
+}
 
 const iniciais = (nome) => String(nome || '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 

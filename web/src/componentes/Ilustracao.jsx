@@ -57,8 +57,8 @@ const DESENHOS = {
   )
 };
 
-// Logo completo da instituição (VITE_LOGO_COMPLETO_URL, configurado fora do repositório)
-const LOGO_COMPLETO = import.meta.env.VITE_LOGO_COMPLETO_URL;
+// Logo completo da instituição: gravado no banco (npm run enviar-marca) e servido em /marca/logo, ou VITE_LOGO_COMPLETO_URL
+const LOGO_COMPLETO = import.meta.env.VITE_LOGO_COMPLETO_URL || '/marca/logo';
 
 export default function Ilustracao({ tipo = 'documento' }) {
   return (
@@ -83,7 +83,7 @@ export function Moldura({ ilustracao, subtitulo, children }) {
             <path className="traco" d="M-10 470 C 60 440, 150 460, 170 520 C 190 590, 120 640, 160 700 C 190 745, 260 740, 310 700" />
           </svg>
           <div className="marca">
-            {LOGO_COMPLETO && <img className="marca-logo" src={LOGO_COMPLETO} alt="" />}
+            <img className="marca-logo" src={LOGO_COMPLETO} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <strong>SESMT.APP</strong>
             <span>{subtitulo}</span>
           </div>

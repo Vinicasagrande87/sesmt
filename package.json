@@ -22,6 +22,7 @@
     "dev": "nodemon src/server.js",
     "knex": "knex",
     "criar-admin": "node src/database/criar-admin.js",
+    "enviar-marca": "node scripts/enviar-marca.js",
     "db:testar": "node src/database/testar-conexao.js",
     "test": "node --test --test-concurrency=1 tests/",
     "pgr:planilha": "node scripts/pgr-planilha.js",

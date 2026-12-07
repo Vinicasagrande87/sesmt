@@ -493,8 +493,11 @@ cp .env.example .env          # cole a DATABASE_URL do seu Postgres e gere o JWT
 npm run db:testar             # confere conexão, SSL e migrations pendentes (nunca mostra a senha)
 npx knex migrate:latest
 npm run criar-admin -- "Seu Nome" voce@exemplo.com "uma-senha-forte"
+npm run enviar-marca -- logo.png simbolo.png   # opcional: logo da instituição (fica no banco, não no repositório)
 npm run dev
 ```
+
+O logo enviado aparece na tela de entrada (`/marca/logo`) e na barra lateral (`/marca/simbolo`). Sem ele, o sistema mostra o escudo dourado.
 
 Para os e-mails (avisos e "esqueci a senha"), preencha `SMTP_*`, `EMAIL_REMETENTE` e `APP_URL` no `.env`. Todo admin recebe os avisos. Outras pessoas são cadastradas em `POST /avisos/destinatarios`.
 
