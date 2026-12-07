@@ -10,8 +10,9 @@ import Cadastro from '../componentes/Cadastro';
 import { Estrela } from '../componentes/Layout';
 import { PAGINAS } from '../telas';
 import { TrocasEpi } from './Epi';
+import { Relatorios } from './Relatorios';
 
-const COMPONENTES = { trocasEpi: TrocasEpi };
+const COMPONENTES = { trocasEpi: TrocasEpi, relatorios: Relatorios };
 
 export default function Modulo() {
   const { pathname } = useLocation();

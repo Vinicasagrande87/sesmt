@@ -31,6 +31,7 @@ export const GRUPOS = [
   {
     nome: 'Gestão',
     modulos: [
+      { chave: 'relatorios', nome: 'Relatórios', descricao: 'PDF e Excel de todas as áreas, com código de verificação', semRelatorio: true },
       { chave: 'ocorrencias', nome: 'Ocorrências', descricao: 'Acidentes, CAT e investigação' },
       { chave: 'cipa', nome: 'CIPA', descricao: 'Mandato, reuniões e treinamento (NR-5)' },
       { chave: 'sesmt', nome: 'SESMT', descricao: 'Dimensionamento e equipe (NR-4)' },

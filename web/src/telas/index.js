@@ -25,6 +25,7 @@ export const PAGINAS = {
   cipa: { abas: [pend, { nome: 'Mandatos', cadastro: G.mandatos }, { nome: 'Dimensionamento', cadastro: G.dimensionamentoCipa }, { nome: 'Estabilidades', cadastro: G.estabilidades }] },
   sesmt: { abas: [pend, { nome: 'Serviços', cadastro: G.servicosSesmt }, { nome: 'Dimensionamento', cadastro: G.dimensionamentoSesmt }] },
   esocial: { abas: [pend, { nome: 'Obrigações', cadastro: G.obrigacoesEsocial }, { nome: 'Eventos', cadastro: G.eventosEsocial }, { nome: 'Configuração', cadastro: G.configEsocial }] },
+  relatorios: { abas: [{ nome: 'Relatórios', componente: 'relatorios' }, { nome: 'Relatórios emitidos', cadastro: E.relatoriosEmitidos }] },
   dds: { abas: [{ nome: 'DDS', cadastro: G.dds }, { nome: 'Pendências', cadastro: G.pendenciasDds }, { nome: 'Participação', cadastro: G.indicadoresDds }, { nome: 'Temas', cadastro: G.temasDds }, { nome: 'Metas', cadastro: G.metasDds }] },
   cadastros: { abas: [{ nome: 'Funcionários', cadastro: E.funcionarios }, { nome: 'Setores', cadastro: E.setores }, { nome: 'Prédios', cadastro: E.predios },
     { nome: 'Funções', cadastro: E.funcoes }, { nome: 'Filiais', cadastro: E.filiais }] },
