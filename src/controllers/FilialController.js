@@ -7,7 +7,27 @@ const { UFS, somenteDigitos, cnpjValido, pegar, exigirCampos } = require('../uti
 const CAMPOS = ['nome', 'tipo', 'matriz', 'cnpj', 'razao_social', 'uf', 'cidade', 'codigo_ibge',
   'bairro', 'cep', 'logradouro', 'numero', 'complemento', 'ativa', 'grau_risco', 'porte', 'possui_spie'];
 
+// Limites das colunas de texto em `filiais` (migration 20261124100000): o erro cita o campo,
+// em vez do genérico "Texto maior que o permitido em algum campo" do Postgres (22001).
+// O código IBGE não aparece mais no formulário, mas o limite fica para segurança da API.
+const LIMITES_TEXTO = [
+  ['nome', 'Nome', 255],
+  ['tipo', 'Tipo', 30],
+  ['razao_social', 'Razão social', 255],
+  ['cidade', 'Cidade', 255],
+  ['codigo_ibge', 'Código IBGE', 7],
+  ['bairro', 'Bairro', 255],
+  ['logradouro', 'Logradouro', 255],
+  ['numero', 'Número', 20],
+  ['complemento', 'Complemento', 255],
+];
+
 function normalizar(dados) {
+  for (const [campo, rotulo, max] of LIMITES_TEXTO) {
+    if (dados[campo] !== undefined && dados[campo] !== null && String(dados[campo]).length > max) {
+      throw new ErroDeNegocio(400, `${rotulo}: no máximo ${max} caracteres`);
+    }
+  }
   if (dados.grau_risco !== undefined && dados.grau_risco !== null) {
     const grau = Number(dados.grau_risco);
     if (![1, 2, 3, 4].includes(grau)) throw new ErroDeNegocio(400, 'grau_risco deve ser 1, 2, 3 ou 4');
@@ -79,5 +99,8 @@ module.exports = {
       return depois;
     });
     return res.json(filial);
-  }
+  },
+
+  // Exportado para teste unitário (validação dos tamanhos, sem banco)
+  normalizar
 };
