@@ -1,12 +1,27 @@
 {
   "framework": null,
   "installCommand": "npm install && npm --prefix web install --include=dev",
-  "buildCommand": "npm run web:build && node -e \"require('fs').mkdirSync('.vercel-estatico',{recursive:true})\"",
+  "buildCommand": "npm run web:build && node scripts/vercel-estatico.js",
   "outputDirectory": ".vercel-estatico",
-  "regions": ["gru1"],
+  "regions": [
+    "gru1"
+  ],
   "functions": {
-    "api/index.js": { "includeFiles": "{public,web/dist}/**", "maxDuration": 60 }
+    "api/index.js": {
+      "includeFiles": "{public,web/dist}/**",
+      "maxDuration": 60
+    }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.js" }],
-  "crons": [{ "path": "/cron/diario", "schedule": "0 10 * * *" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/cron/diario",
+      "schedule": "0 10 * * *"
+    }
+  ]
 }
