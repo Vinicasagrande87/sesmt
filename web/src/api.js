@@ -57,6 +57,11 @@ export const api = {
     return cache.get(c);
   },
   // Baixa um arquivo (PDF, Excel, XML) com o nome que o servidor mandou
+  // Endereço local de um arquivo protegido (imagem que precisa do token)
+  async urlObjeto(caminho) {
+    const res = await chamar('GET', caminho, { bruto: true });
+    return URL.createObjectURL(await res.blob());
+  },
   async baixar(caminho, nomePadrao = 'arquivo') {
     const res = await chamar('GET', caminho, { bruto: true });
     const disp = res.headers.get('Content-Disposition') || '';

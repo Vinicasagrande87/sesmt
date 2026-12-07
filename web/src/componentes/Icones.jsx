@@ -53,3 +53,6 @@ export const IconeEscudo = () => (
     <path d="M17 24l5 5 9-10" />
   </svg>
 );
+export const IconeGrade = () => (
+  <svg className="icone icone-trilho" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></svg>
+);

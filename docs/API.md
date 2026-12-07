@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 310 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 317 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -44,6 +44,9 @@ São 310 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 |---|---|---|---|
 | GET | `/api/auth/me` | qualquer perfil logado |  |
 | POST | `/api/auth/senha` | qualquer perfil logado |  |
+| PUT | `/api/auth/foto` | qualquer perfil logado |  |
+| DELETE | `/api/auth/foto` | qualquer perfil logado |  |
+| PUT | `/api/auth/favoritos` | qualquer perfil logado |  |
 | GET | `/api/opcoes` | qualquer perfil logado | listas fixas dos formulários (tipos, motivos, situações) |
 
 ## Usuários e auditoria (matriz)
@@ -351,6 +354,10 @@ São 310 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 
 | Método | Rota | Quem pode | Observação |
 |---|---|---|---|
+| GET | `/api/campanhas/vigentes` | qualquer perfil logado |  |
+| GET | `/api/campanhas` | admin, gestor |  |
+| POST | `/api/campanhas` | admin, gestor |  |
+| PUT | `/api/campanhas/:id` | admin, gestor |  |
 | GET | `/api/dds/temas` | qualquer perfil logado |  |
 | POST | `/api/dds/temas` | admin, gestor, tecnico |  |
 | PUT | `/api/dds/temas/:id` | admin, gestor, tecnico |  |

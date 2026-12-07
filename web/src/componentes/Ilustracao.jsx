@@ -88,7 +88,7 @@ export function Moldura({ ilustracao, subtitulo, children }) {
             <span>{subtitulo}</span>
           </div>
         </aside>
-        <div className="principal">{children}</div>
+        <div className="principal">{children}<footer className="rodape">Feito por <strong>Vinicius Casagrande</strong></footer></div>
       </div>
     </div>
   );

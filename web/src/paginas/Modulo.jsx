@@ -7,6 +7,7 @@ import { moduloPorChave } from '../modulos';
 import { formatarCelula, formatarData } from '../formato';
 import { useApi, Estado, BotoesRelatorio, Semaforo } from '../componentes/comum';
 import Cadastro from '../componentes/Cadastro';
+import { Estrela } from '../componentes/Layout';
 import { PAGINAS } from '../telas';
 import { TrocasEpi } from './Epi';
 
@@ -29,7 +30,7 @@ export default function Modulo() {
     <>
       <div className="titulo-pagina">
         <div>
-          <h1>{modulo.nome}</h1>
+          <h1 className="titulo-com-estrela">{modulo.nome} <Estrela chave={chave} nome={modulo.nome} /></h1>
           <p className="subtitulo">{modulo.descricao}</p>
         </div>
         {aba.pendencias && <BotoesRelatorio tipo={chave} params={{ filial_id: filialId, data_base: dataBase }} />}

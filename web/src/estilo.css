@@ -327,3 +327,99 @@ textarea:focus { border-color: var(--verde-agua); box-shadow: 0 0 0 3px var(--ve
   .filtros-topo, .area .pagina { padding-left: 1.2rem; padding-right: 1.2rem; }
 }
 .marca-logo { width: min(180px, 70%); margin-bottom: 0.6rem; }
+
+/* Menu lateral: letra maior e em negrito */
+.trilho-item { font-size: 0.9rem; font-weight: 700; }
+
+/* Home: título, utilidades e campanhas */
+.apresentacao { text-align: center; padding: 0.6rem 1rem 1.4rem; }
+.area .apresentacao h1 { font-size: 2.8rem; letter-spacing: 0.12em; color: var(--verde-agua-escuro); }
+.apresentacao h1::after { content: ''; display: block; width: 64px; height: 3px; margin: 0.6rem auto 0; background: var(--dourado); border-radius: 2px; }
+.apresentacao p { max-width: 640px; margin: 0.8rem auto 0; color: var(--sutil); font-size: 1rem; }
+.utilidades { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.3rem 0.2rem 0.9rem; margin-bottom: 1.4rem; scrollbar-width: thin; justify-content: safe center; }
+.utilidade {
+  flex: 0 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.7rem 0.3rem;
+  text-decoration: none; color: var(--texto); font-size: 0.78rem; font-weight: 600; text-align: center; line-height: 1.15; border-radius: 10px;
+}
+.utilidade:hover { background: var(--verde-agua-claro); }
+.utilidade-icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(160deg, #0a5f52, #04403a); box-shadow: 0 4px 10px rgba(0, 30, 25, 0.2); }
+.utilidade-icone .icone-trilho { width: 24px; height: 24px; }
+.campanhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.campanhas.vazia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 150px; border: 2px dashed var(--borda); border-radius: 10px; color: var(--sutil); }
+.campanhas.vazia p { margin: 0; font-weight: 600; }
+.campanha {
+  display: flex; min-height: 150px; border-radius: 10px; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse at 10% 0%, rgba(20, 130, 112, 0.7), transparent 60%), linear-gradient(160deg, #0a5f52, #033a32);
+  box-shadow: 0 4px 14px rgba(0, 30, 25, 0.2);
+}
+.campanha img { width: 42%; object-fit: cover; flex-shrink: 0; position: relative; z-index: 1; }
+.campanha-texto { padding: 1.1rem 1.3rem; display: flex; flex-direction: column; gap: 0.4rem; position: relative; z-index: 1; min-width: 0; }
+.campanha-texto strong { color: var(--dourado); font-size: 1.15rem; }
+.campanha-texto p { margin: 0; font-size: 0.88rem; opacity: 0.92; white-space: pre-line; }
+.campanha-texto small { opacity: 0.7; font-size: 0.75rem; margin-top: auto; }
+.campanha-link { align-self: flex-start; color: var(--verde-agua-escuro); background: var(--dourado); border-radius: 999px; padding: 0.3rem 0.9rem; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.titulo-secao { margin: 0; font-size: 1.3rem; color: var(--verde-agua-escuro); }
+@media (max-width: 860px) { .campanha { flex-direction: column; } .campanha img { width: 100%; max-height: 180px; } .utilidades { justify-content: flex-start; } }
+
+/* Topo: filtros à esquerda, conta (foto e sair) à direita */
+.cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 2.5rem 0; flex-wrap: wrap; }
+.cabecalho .filtros-topo { padding: 0; justify-content: flex-start; }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.conta { position: relative; margin-left: auto; }
+.conta-botao { display: flex; align-items: center; gap: 0.7rem; border: none; background: none; padding: 0.2rem 0.2rem 0.2rem 0.6rem; border-radius: 999px; }
+.conta-botao:hover { background: var(--verde-agua-claro); }
+.conta-botao .avatar { width: 42px; height: 42px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--dourado); }
+.conta-nome { display: flex; flex-direction: column; align-items: flex-end; font-weight: 700; font-size: 0.88rem; line-height: 1.2; }
+.conta-nome small { font-weight: 400; color: var(--sutil); font-size: 0.75rem; }
+.conta-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 260px; background: #fff; border: 1px solid var(--borda); border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 30, 25, 0.18); padding: 1.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center;
+}
+.conta-foto { border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--verde-agua-escuro); font-size: 0.8rem; font-weight: 600; }
+.conta-foto:hover .avatar { box-shadow: 0 0 0 3px var(--dourado); }
+.conta-menu .sutil { font-size: 0.8rem; overflow-wrap: anywhere; }
+.conta-menu .primario { margin-top: 0.6rem; align-self: stretch; }
+.trilho-marca { transition: transform 0.15s; }
+.trilho-marca:hover { transform: scale(1.06); }
+@media (max-width: 860px) { .cabecalho { padding: 0.8rem 1.2rem 0; } .conta-nome { display: none; } }
+
+/* Botão "Próximos vencimentos" no topo */
+.vencimentos { position: relative; }
+.botao-vencimentos { display: inline-flex; align-items: center; gap: 0.45rem; border: 1px solid var(--borda); background: #fff; border-radius: 999px; padding: 0.4rem 0.5rem 0.4rem 0.9rem; font-size: 0.82rem; font-weight: 600; color: var(--verde-agua-escuro); }
+.botao-vencimentos:hover { border-color: var(--dourado); }
+.botao-vencimentos .contador { min-width: 22px; height: 22px; border-radius: 999px; padding: 0 0.4rem; display: grid; place-items: center; background: var(--amarelo); color: #fff; font-size: 0.75rem; }
+.botao-vencimentos.com-vencido .contador { background: var(--vermelho); }
+.vencimentos-painel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(380px, 90vw); max-height: 70vh; overflow-y: auto;
+  background: #fff; border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 30, 25, 0.18); padding: 1rem 1.2rem;
+}
+.vencimentos-painel h2 { margin: 0 0 0.8rem; font-size: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--borda); color: var(--verde-agua-escuro); }
+.vencimentos-painel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.9rem; }
+.vencimentos-painel li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.vencimentos-painel li .ponto { margin-top: 0.35rem; }
+.vencimentos-painel li div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; font-size: 0.82rem; }
+.vencimentos-painel li strong { color: var(--verde-agua-escuro); }
+.vencimentos-painel li small { font-size: 0.76rem; }
+.cabecalho .vencimentos { margin-left: auto; }
+.cabecalho .vencimentos + .conta { margin-left: 0; }
+
+/* Favoritos: estrela, gaveta "Todos" e rodapé */
+.estrela { border: none; background: none; padding: 0.1rem 0.25rem; font-size: 1.05rem; line-height: 1; color: #c3cdca; }
+.estrela:hover { color: var(--dourado); }
+.estrela.marcada { color: var(--dourado); }
+.utilidade-caixa { position: relative; flex: 0 0 auto; }
+.utilidade-caixa .estrela { position: absolute; top: 0; right: 2px; opacity: 0; transition: opacity 0.15s; }
+.utilidade-caixa:hover .estrela, .utilidade-caixa .estrela.marcada, .utilidade-caixa .estrela:focus-visible { opacity: 1; }
+.titulo-com-estrela { display: flex; align-items: center; gap: 0.4rem; }
+.titulo-com-estrela .estrela { font-size: 1.4rem; }
+.trilho-todos { margin-top: auto; border-top: 1px solid rgba(217, 180, 124, 0.25); }
+.gaveta-dica { margin: -0.4rem 0 0.8rem; font-size: 0.78rem; color: var(--sutil); }
+.gaveta-grupo { margin-bottom: 0.6rem; }
+.gaveta-grupo .grupo-nome { padding: 0.6rem 0.4rem 0.2rem; }
+.gaveta-linha { display: flex; align-items: center; gap: 0.3rem; border-bottom: 1px solid #f0f3f2; }
+.gaveta-linha .gaveta-link { flex: 1; min-width: 0; border-bottom: none; }
+.cabecalho { justify-content: flex-end; }
+.rodape { margin-top: auto; padding: 1.2rem 2.5rem; border-top: 1px solid var(--borda); text-align: center; font-size: 0.8rem; color: var(--sutil); }
+.rodape strong { color: var(--verde-agua-escuro); }
+.rodape-moldura { position: absolute; left: 0; right: 0; bottom: 0.6rem; text-align: center; font-size: 0.75rem; color: var(--sutil); }

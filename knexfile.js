@@ -4,11 +4,14 @@ require('dotenv').config();
 // DATABASE_URL: postgres://usuario:senha@host:5432/banco
 // DB_SSL=false desliga o SSL (ex.: Postgres local). DB_SSL_REJECT_UNAUTHORIZED=false aceita
 // certificado não verificado (só se o provedor exigir).
+// DB_SSL_CA: certificado raiz do provedor (PEM; aceita "\n" escrito numa linha só), para conferir o
+// certificado de quem não usa uma autoridade pública (ex.: pooler do Supabase) sem desligar a verificação.
 function conexao() {
   const usarSsl = process.env.DB_SSL !== 'false';
+  const ca = process.env.DB_SSL_CA ? process.env.DB_SSL_CA.replace(/\\n/g, '\n') : undefined;
   return {
     connectionString: process.env.DATABASE_URL,
-    ssl: usarSsl ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' } : false
+    ssl: usarSsl ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false', ...(ca ? { ca } : {}) } : false
   };
 }
 

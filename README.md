@@ -1,6 +1,14 @@
-# SESMT — Gestão de Segurança do Trabalho
+# SESMT — Gestão de Saúde e Segurança do Trabalho
 
-Sistema web para o SESMT (Serviço Especializado em Segurança e Medicina do Trabalho) controlar a entrega de EPIs, o estoque e os custos, além de guardar a **comprovação legal** de tudo o que foi entregue e realizado, pensando em fiscalizações e em futuros processos trabalhistas.
+> Sistema web para o **SESMT** (Serviço Especializado em Segurança e Medicina do Trabalho) de uma organização com várias filiais: EPI, treinamentos, exames, riscos, emergência e conformidade num só lugar, com **prova legal** de tudo o que foi entregue e realizado, pensando em fiscalizações e em futuros processos trabalhistas.
+
+![Node.js](https://img.shields.io/badge/Node.js-Express%205-0b5a4f?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React%2019-Vite-0b5a4f?logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Knex-0b5a4f?logo=postgresql&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-node%3Atest%20%2B%20Postgres%20real-c9a46a)
+![Deploy](https://img.shields.io/badge/deploy-Vercel%20%2B%20Supabase-c9a46a?logo=vercel&logoColor=white)
+
+**Sumário:** [Por que existe](#sobre-mim-e-o-porquê-deste-projeto) · [Destaques](#destaques) · [Arquitetura](#arquitetura) · [Módulos](#o-que-já-funciona) · [Tecnologias](#tecnologias) · [Como rodar](#como-rodar) · [Publicação](#publicação-vercel--supabase) · [Testes](#testes) · [Rotas](#principais-rotas) · [Autor](#autor)
 
 ## Sobre mim e o porquê deste projeto
 
@@ -13,6 +21,39 @@ Este projeto junta as duas coisas. Ele nasceu de problemas que vivi no dia a dia
 - **Custos sem histórico:** o preço pago por uma luva em 2020 não é o de hoje, e somar e dividir valores esconde o gasto real.
 
 A ideia é usar o conhecimento técnico da área para construir uma ferramenta que um SESMT realmente usaria, e documentar aqui as decisões de desenvolvimento.
+
+## Destaques
+
+| | |
+|---|---|
+| **Valor de prova** | Entrega de EPI, presença em treinamento, ciência de OS e DDS assinados com o **crachá (QR + PIN)**, com foto, data e hora, e um **código de verificação** público em cada documento. |
+| **Nada se apaga** | Tabelas de evidência só aceitam inclusão (trava no próprio banco), correção vira anulação com motivo, a auditoria é **encadeada por hash** e cada mês é **fechado** com a impressão digital dos registros. |
+| **"Como estava em"** | Qualquer painel ou relatório pode ser refeito na situação de uma data passada, com aviso do que foi lançado depois. |
+| **Várias filiais** | Os administradores veem tudo; cada usuário só enxerga as filiais liberadas para ele, em todas as rotas (fora do escopo, a resposta é 404). |
+| **Regras das NRs** | NR-1, 4, 5, 6, 7, 10, 13, 15, 16, 26, 33 e 35, CAT, PPCI e eSocial (S-2210, S-2220, S-2240), escritas por quem trabalha na área há 14 anos. |
+| **Avisos automáticos** | E-mail semanal com tudo o que vence no próximo mês, por filial. |
+| **Testado de verdade** | Cerca de 200 testes de API num PostgreSQL real e descartável (embedded-postgres), incluindo permissões por perfil e filial e as travas do banco. |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  U[Navegador / celular] -->|HTTPS| F
+  subgraph V[Vercel, região gru1]
+    F[Front React + Vite em /app]
+    A[Função Node: Express 5 em /api]
+    C[Cron diário: selagem da auditoria e avisos]
+  end
+  F --> A
+  C --> A
+  A -->|pooler, SSL verificado| S[(Supabase PostgreSQL)]
+  A -->|SMTP| E[E-mail]
+```
+
+- **Uma aplicação Express só** serve a API (`/api`), o front compilado (`/app`) e as páginas de celular (leitor de QR, presença, DDS, inspeção). No Vercel ela roda como função (`api/index.js`); na máquina, com `npm run dev`.
+- **Banco:** migrations com Knex; RLS ligado e papéis públicos do Supabase sem permissão nenhuma, para que só o servidor acesse os dados.
+- **Front:** telas montadas por configuração (`web/src/telas`). Cada módulo declara listas, filtros, formulários e ações, e componentes genéricos fazem o resto.
+- **Marca da instituição fora do código:** o logo entra por variável de ambiente (`VITE_LOGO_URL`, `VITE_LOGO_COMPLETO_URL`), e o repositório público não leva nomes nem dados reais.
 
 ## O que já funciona
 
@@ -425,10 +466,12 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
 14. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
 15. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
-16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em andamento
+16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em uso, com ajustes finos
    - ✅ login, escolha da filial, "como estava em" uma data, painel de conformidade e tela de pendências de cada módulo, com PDF e Excel
    - ✅ cadastros e lançamentos de todos os módulos, em abas dentro de cada módulo: listas com filtros, formulários, detalhes e ações (anular, baixar PDF, encerrar, assinar etc.), montados a partir de configurações em `web/src/telas/`
    - ✅ área de administração: filiais, usuários, destinatários dos avisos, fechamentos mensais e auditoria
+   - ✅ visual próprio em verde-escuro e dourado; home com atalhos de todas as utilidades; barra lateral com os **favoritos** de cada usuário (estrela ☆); foto do usuário e saída no topo; botão de próximos vencimentos
+   - ✅ **campanhas e divulgações** na home (SIPAT, vacinação...), cadastradas em Administração, para uma filial ou para todas
    - ⏳ conferência visual tela a tela e ajustes finos
 
 ## Tecnologias
@@ -467,7 +510,7 @@ npm run web:build             # gera web/dist; o servidor passa a entregar em ht
 
 O `vercel.json` publica tudo como uma função só (`api/index.js` carrega a mesma aplicação Express), com o front já compilado. Como não há servidor ligado o tempo todo, a selagem da auditoria e os avisos semanais rodam pelo Vercel Cron em `/cron/diario` (uma vez por dia, protegido por `CRON_SECRET`).
 
-Variáveis no Vercel: `NODE_ENV=production`, `DATABASE_URL` (pooler do Supabase, modo *transaction*, porta 6543), `DB_POOL_MAX=3`, `DB_SSL_REJECT_UNAUTHORIZED=false` (o certificado do pooler não é de uma autoridade pública), `JWT_SECRET`, `CRON_SECRET`, `APP_URL` e, se quiser e-mail, as `SMTP_*`. As migrations e o primeiro admin rodam da sua máquina, com a `DATABASE_URL` do banco de produção no `.env`.
+Variáveis no Vercel: `NODE_ENV=production`, `DATABASE_URL` (pooler do Supabase, modo *transaction*, porta 6543), `DB_POOL_MAX=3`, `DB_SSL_CA` (o certificado raiz do Supabase, porque o do pooler não é de uma autoridade pública; assim a verificação continua ligada), `JWT_SECRET`, `CRON_SECRET`, `APP_URL` e, se quiser e-mail, as `SMTP_*`. Uma migration liga o RLS e tira as permissões dos papéis `anon` e `authenticated`, para a API automática do Supabase não expor as tabelas. As migrations e o primeiro admin rodam da sua máquina, com a `DATABASE_URL` do banco de produção no `.env`.
 
 O leitor fica em `http://localhost:3000/leitor.html`. No celular, a câmera só abre por **HTTPS**: use o ambiente de produção ou um túnel (por exemplo, `npx localtunnel --port 3000`).
 
@@ -480,7 +523,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada, produtos químicos e eSocial;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail, ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada, produtos químicos, eSocial, campanhas, foto e favoritos do usuário;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -495,7 +538,10 @@ Para o front:
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/auth/login` | Login, devolve o token JWT e as filiais do usuário (com limite de tentativas) |
-| GET | `/auth/me` | Usuário logado |
+| GET | `/auth/me` | Usuário logado (com foto e favoritos) |
+| PUT/DELETE | `/auth/foto` | O usuário põe, troca ou tira a própria foto |
+| PUT | `/auth/favoritos` | Atalhos da barra lateral do usuário |
+| GET | `/campanhas/vigentes` | Campanhas da home (gerais e da filial); a gestão cadastra em `/campanhas` |
 | POST | `/auth/senha` | O usuário troca a própria senha (as outras sessões caem) |
 | POST | `/auth/esqueci`, `/auth/redefinir` | Link de redefinição por e-mail / criar a nova senha (`/redefinir-senha.html`) |
 | GET/POST/PUT | `/usuarios` | Usuários e suas filiais (matriz) |
@@ -624,4 +670,6 @@ Todas as rotas, exceto `/ping`, `/auth/login` (e recuperação de senha), `/veri
 
 ## Autor
 
-**[@Vinicasagrande87](https://github.com/Vinicasagrande87)**: Técnico em Segurança do Trabalho há 14 anos, estudante de Análise e Desenvolvimento de Sistemas.
+**Vinicius Casagrande** · [@Vinicasagrande87](https://github.com/Vinicasagrande87)
+
+Técnico em Segurança do Trabalho há 14 anos e estudante de Análise e Desenvolvimento de Sistemas. Este projeto resolve problemas reais do SESMT e mostra, na prática, como a experiência de campo vira software.

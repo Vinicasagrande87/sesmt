@@ -7,6 +7,7 @@ const { ErroDeNegocio } = require('../utils/erros');
 const { validarSenha } = require('../utils/senha');
 const limite = require('../services/limiteTentativas');
 const { enviarEmail, emailAtivo } = require('../services/email');
+const { salvarArquivo } = require('../utils/arquivos');
 
 // Hash usado quando o e-mail não existe, para a resposta levar o mesmo tempo
 // (não dá para descobrir quais e-mails estão cadastrados pelo tempo de resposta).
@@ -76,16 +77,53 @@ module.exports = {
         nome: usuario.nome,
         email: usuario.email,
         perfil: usuario.perfil,
+        foto_id: usuario.foto_id || null,
+        favoritos: usuario.favoritos || [],
         filiais: await filiaisVisiveis(usuario)
       }
     });
+  },
+
+  // PUT /auth/foto { imagem: base64 } — o próprio usuário troca a foto
+  async trocarFoto(req, res) {
+    const { imagem } = req.body || {};
+    if (!imagem) throw new ErroDeNegocio(400, 'imagem é obrigatória');
+    const foto_id = await knex.transaction(async (trx) => {
+      const { id } = await salvarArquivo(trx, req, { base64: imagem, contexto: 'foto_usuario', tipos: ['image/jpeg', 'image/png', 'image/webp'], maxBytes: 2 * 1024 * 1024 });
+      const antes = await trx('usuarios').where({ id: req.usuario.id }).first('foto_id');
+      await trx('usuarios').where({ id: req.usuario.id }).update({ foto_id: id, updated_at: trx.fn.now() });
+      await auditar(trx, req, { acao: 'trocar_foto', tabela: 'usuarios', registro_id: req.usuario.id, antes, depois: { foto_id: id } });
+      return id;
+    });
+    return res.json({ foto_id });
+  },
+
+  // PUT /auth/favoritos { favoritos: [chaves] } — atalhos da barra lateral do próprio usuário
+  async favoritos(req, res) {
+    const lista = (req.body || {}).favoritos;
+    if (!Array.isArray(lista) || lista.length > 30 || !lista.every((f) => typeof f === 'string' && /^[a-z0-9_]{1,40}$/.test(f))) {
+      throw new ErroDeNegocio(400, 'favoritos deve ser uma lista de até 30 chaves de módulo');
+    }
+    const favoritos = [...new Set(lista)];
+    await knex('usuarios').where({ id: req.usuario.id }).update({ favoritos: JSON.stringify(favoritos), updated_at: knex.fn.now() });
+    return res.json({ favoritos });
+  },
+
+  // DELETE /auth/foto — tira a foto
+  async removerFoto(req, res) {
+    await knex.transaction(async (trx) => {
+      const antes = await trx('usuarios').where({ id: req.usuario.id }).first('foto_id');
+      await trx('usuarios').where({ id: req.usuario.id }).update({ foto_id: null, updated_at: trx.fn.now() });
+      await auditar(trx, req, { acao: 'remover_foto', tabela: 'usuarios', registro_id: req.usuario.id, antes, depois: { foto_id: null } });
+    });
+    return res.json({ foto_id: null });
   },
 
   // GET /auth/me -> quem está logado e em quais filiais atua
   async me(req, res) {
     const usuario = await knex('usuarios')
       .where({ id: req.usuario.id })
-      .first('id', 'nome', 'email', 'perfil');
+      .first('id', 'nome', 'email', 'perfil', 'foto_id', 'favoritos');
     return res.json({ ...usuario, filiais: await filiaisVisiveis(usuario) });
   },
 

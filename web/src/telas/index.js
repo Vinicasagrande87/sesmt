@@ -31,7 +31,7 @@ export const PAGINAS = {
   dds: { abas: [{ nome: 'DDS', cadastro: G.dds }, { nome: 'Pendências', cadastro: G.pendenciasDds }, { nome: 'Participação', cadastro: G.indicadoresDds }, { nome: 'Temas', cadastro: G.temasDds }, { nome: 'Metas', cadastro: G.metasDds }] },
   cadastros: { abas: [{ nome: 'Funcionários', cadastro: E.funcionarios }, { nome: 'Setores', cadastro: E.setores }, { nome: 'Prédios', cadastro: E.predios },
     { nome: 'Funções', cadastro: E.funcoes }, { nome: 'Filiais', cadastro: E.filiais }] },
-  administracao: { abas: [{ nome: 'Usuários', cadastro: E.usuarios }, { nome: 'Avisos por e-mail', cadastro: E.destinatarios }, { nome: 'Envios', cadastro: E.envios },
+  administracao: { abas: [{ nome: 'Campanhas', cadastro: E.campanhas }, { nome: 'Usuários', cadastro: E.usuarios }, { nome: 'Avisos por e-mail', cadastro: E.destinatarios }, { nome: 'Envios', cadastro: E.envios },
     { nome: 'Horas trabalhadas', cadastro: E.horas }, { nome: 'Fechamentos', cadastro: E.fechamentos }, { nome: 'Relatórios emitidos', cadastro: E.relatoriosEmitidos },
     { nome: 'Auditoria', cadastro: E.auditoria }] }
 };

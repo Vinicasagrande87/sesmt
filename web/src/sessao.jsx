@@ -9,7 +9,7 @@ export function SessaoProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [carregando, setCarregando] = useState(!!token.ler());
   const [opcoes, setOpcoes] = useState(null);
-  const [filialId, setFilialIdEstado] = useState(localStorage.getItem(CHAVE_FILIAL) || '');
+  const [filialId, setFilialIdEstado] = useState('');
   const [dataBase, setDataBase] = useState('');
 
   const sair = useCallback(() => {
@@ -49,8 +49,25 @@ export function SessaoProvider({ children }) {
     setUsuario(r.usuario);
   }
 
+  // Muda campos do usuário logado sem recarregar (ex.: foto)
+  const atualizarUsuario = useCallback((campos) => setUsuario((u) => (u ? { ...u, ...campos } : u)), []);
+
+  // Favoritos da barra lateral: muda na hora e grava no servidor (volta atrás se falhar)
+  const favoritos = (usuario && Array.isArray(usuario.favoritos)) ? usuario.favoritos : ['epi'];
+  async function alternarFavorito(chave) {
+    const antes = favoritos;
+    const depois = antes.includes(chave) ? antes.filter((f) => f !== chave) : [...antes, chave];
+    atualizarUsuario({ favoritos: depois });
+    try {
+      await api.put('/auth/favoritos', { favoritos: depois });
+    } catch (e) {
+      atualizarUsuario({ favoritos: antes });
+      throw e;
+    }
+  }
+
   const valor = useMemo(() => ({
-    usuario, carregando, opcoes, entrar, sair, filialId, setFilialId, dataBase, setDataBase,
+    usuario, carregando, opcoes, entrar, sair, atualizarUsuario, favoritos, alternarFavorito, filialId, setFilialId, dataBase, setDataBase,
     rotulo: (situacao) => (opcoes && opcoes.situacoes && opcoes.situacoes[situacao]) || situacao
   }), [usuario, carregando, opcoes, filialId, dataBase, sair]); // eslint-disable-line react-hooks/exhaustive-deps
 

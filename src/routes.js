@@ -18,6 +18,7 @@ const PermissaoTrabalhoController = require('./controllers/PermissaoTrabalhoCont
 const TerceiroController = require('./controllers/TerceiroController');
 const CipaController = require('./controllers/CipaController');
 const DdsController = require('./controllers/DdsController');
+const CampanhaController = require('./controllers/CampanhaController');
 const TreinamentoController = require('./controllers/TreinamentoController');
 const CertificadoController = require('./controllers/CertificadoController');
 const AuthController = require('./controllers/AuthController');
@@ -66,6 +67,9 @@ routes.use(autenticar);
 // Conta logada
 routes.get('/auth/me', AuthController.me);
 routes.post('/auth/senha', AuthController.trocarSenha);
+routes.put('/auth/foto', AuthController.trocarFoto);
+routes.delete('/auth/foto', AuthController.removerFoto);
+routes.put('/auth/favoritos', AuthController.favoritos);
 routes.get('/opcoes', OpcaoController.index); // listas fixas dos formulários (tipos, motivos, situações)
 
 // Usuários e auditoria (matriz)
@@ -325,6 +329,11 @@ routes.post('/cipa/eleicoes/:id/apuracao', gestao, CipaController.apurar);
 routes.post('/cipa-reunioes/:id/anular', gestao, CipaController.anularReuniao);
 
 // DDS (diálogo diário de segurança): temas, registro, presença pelo crachá, metas e indicadores
+routes.get('/campanhas/vigentes', CampanhaController.vigentes);
+routes.get('/campanhas', gestao, CampanhaController.index);
+routes.post('/campanhas', gestao, CampanhaController.create);
+routes.put('/campanhas/:id', gestao, CampanhaController.update);
+
 routes.get('/dds/temas', DdsController.temas);
 routes.post('/dds/temas', operacao, DdsController.criarTema);
 routes.put('/dds/temas/:id', operacao, DdsController.alterarTema);

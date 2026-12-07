@@ -11,8 +11,13 @@ module.exports = {
     const arquivo = await knex('arquivos').where({ id }).first();
     // ASO é dado de saúde (LGPD): só saude/admin, mesmo dentro da filial
     const saude = ['admin', 'saude'].includes(req.usuario.perfil);
+    // Imagem de campanha geral (sem filial) é vista por todos os usuários
+    const geral = arquivo && arquivo.contexto === 'campanha' && !arquivo.filial_id;
+    // Foto do usuário: só ele mesmo (e o admin)
+    if (arquivo && arquivo.contexto === 'foto_usuario' && arquivo.enviado_por !== req.usuario.id && !ehAdmin(req)) throw new ErroDeNegocio(404, 'Arquivo não encontrado');
+    const propria = arquivo && arquivo.contexto === 'foto_usuario' && arquivo.enviado_por === req.usuario.id;
     const permitido = arquivo && (arquivo.contexto !== 'aso' || saude) &&
-      (arquivo.filial_id ? podeAcessarFilial(req, arquivo.filial_id) : ehAdmin(req));
+      (geral || propria || (arquivo.filial_id ? podeAcessarFilial(req, arquivo.filial_id) : ehAdmin(req)));
     if (!permitido) throw new ErroDeNegocio(404, 'Arquivo não encontrado');
 
     await auditar(knex, req, { acao: 'baixar_arquivo', tabela: 'arquivos', registro_id: arquivo.id, filial_id: arquivo.filial_id });

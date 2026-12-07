@@ -257,3 +257,44 @@ export const horas = {
 };
 
 export { motivo };
+
+// Campanhas e divulgações que aparecem na página inicial
+const camposCampanha = [
+  { nome: 'titulo', rotulo: 'Título', obrigatorio: true },
+  { nome: 'texto', rotulo: 'Texto', tipo: 'textarea', linhas: 3, inteira: true },
+  { nome: 'link', rotulo: 'Link (opcional)', dica: 'https://…' },
+  { nome: 'inicio', rotulo: 'Aparece a partir de', tipo: 'data' },
+  { nome: 'fim', rotulo: 'Até (vazio = sem prazo)', tipo: 'data' }
+];
+export const campanhas = {
+  titulo: 'Campanhas',
+  lista: { rota: '/campanhas', porFilial: false },
+  rodape: 'Aparecem na página inicial durante o período informado',
+  colunas: [
+    { titulo: 'Título', campo: 'titulo' },
+    { titulo: 'Filial', valor: (l) => l.filial || 'Todas' },
+    { titulo: 'Início', campo: 'inicio', tipo: 'data' },
+    { titulo: 'Fim', campo: 'fim', tipo: 'data' },
+    { titulo: 'Imagem', valor: (l) => (l.imagem_id ? 'Sim' : '—') },
+    colAtivo('ativa')
+  ],
+  novo: {
+    rotulo: 'Nova campanha', quem: P.GESTAO,
+    campos: [
+      ...camposCampanha,
+      { nome: 'filial_id', rotulo: 'Filial (vazio = todas, só admin)', tipo: 'select', fonte: 'filiais', vazioNulo: true },
+      { nome: 'imagem', rotulo: 'Imagem (JPG, PNG ou WEBP, até 3 MB)', tipo: 'arquivo' }
+    ],
+    inicial: () => ({ inicio: hoje() })
+  },
+  editar: {
+    quem: P.GESTAO, nome: (l) => l.titulo,
+    campos: [
+      ...camposCampanha,
+      { nome: 'imagem', rotulo: 'Trocar imagem', tipo: 'arquivo' },
+      { nome: 'remover_imagem', rotulo: 'Remover a imagem', tipo: 'checkbox' },
+      { nome: 'ativa', rotulo: 'Ativa', tipo: 'checkbox' }
+    ],
+    rota: (l) => `/campanhas/${l.id}`
+  }
+};
