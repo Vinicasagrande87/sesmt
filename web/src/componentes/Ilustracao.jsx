@@ -1,4 +1,4 @@
-// Desenhos em traço branco do painel lateral: um para cada área do sistema
+// Desenhos em traço dourado do painel lateral: um para cada área do sistema
 const DESENHOS = {
   login: (
     <>
@@ -57,6 +57,9 @@ const DESENHOS = {
   )
 };
 
+// Logo completo da instituição (VITE_LOGO_COMPLETO_URL, configurado fora do repositório)
+const LOGO_COMPLETO = import.meta.env.VITE_LOGO_COMPLETO_URL;
+
 export default function Ilustracao({ tipo = 'documento' }) {
   return (
     <svg className="ilustracao" viewBox="0 0 200 260" aria-hidden="true">
@@ -65,17 +68,22 @@ export default function Ilustracao({ tipo = 'documento' }) {
   );
 }
 
-// Moldura das imagens: painel verde com onda à esquerda, conteúdo branco à direita
+// Moldura das imagens: painel verde-escuro com pétalas e traços dourados à esquerda, conteúdo branco à direita
 export function Moldura({ ilustracao, subtitulo, children }) {
   return (
-    <div className="fundo">
+    <div className="fundo granulado">
       <div className="moldura">
-        <aside className="lateral">
+        <aside className="lateral granulado">
           <Ilustracao tipo={ilustracao} />
-          <svg className="onda" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M100 0 L48 0 C 22 22, 22 42, 68 62 C 98 76, 70 92, 58 100 L100 100 Z" />
+          <svg className="petalas" viewBox="0 0 300 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path className="petala-clara" d="M300 60 C 230 40, 170 120, 210 200 C 240 260, 300 250, 300 250 Z" />
+            <path className="petala-escura" d="M-20 560 C 60 500, 170 520, 190 600 C 210 690, 120 760, 40 800 L -20 800 Z" />
+            <path className="petala-clara" d="M300 640 C 250 660, 230 720, 260 800 L 300 800 Z" />
+            <path className="traco" d="M120 -10 C 140 40, 230 70, 290 40 M290 40 C 250 110, 180 160, 200 230 C 215 280, 270 290, 300 300" />
+            <path className="traco" d="M-10 470 C 60 440, 150 460, 170 520 C 190 590, 120 640, 160 700 C 190 745, 260 740, 310 700" />
           </svg>
           <div className="marca">
+            {LOGO_COMPLETO && <img className="marca-logo" src={LOGO_COMPLETO} alt="" />}
             <strong>SESMT.APP</strong>
             <span>{subtitulo}</span>
           </div>

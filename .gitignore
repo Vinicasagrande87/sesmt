@@ -5,3 +5,7 @@ ds_store
 dist/
 build.vercel-estatico/
 .vercel
+.env.local
+web/.env.local
+# logo da instituição: fica só na máquina/servidor, fora do repositório público
+web/public/marca/
