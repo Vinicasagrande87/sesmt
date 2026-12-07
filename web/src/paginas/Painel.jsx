@@ -9,19 +9,13 @@ import { atalhoDe, Estrela } from '../componentes/Layout';
 
 // Página inicial: título, atalhos de todas as utilidades (com estrela para favoritar) e campanhas
 export default function Painel() {
-  const { usuario, filialId } = useSessao();
+  const { filialId } = useSessao();
   return (
     <>
       <header className="apresentacao">
         <h1>SESMT</h1>
         <p>Saúde e segurança do trabalho num só lugar: EPI, treinamentos, exames, riscos, emergência e conformidade de todas as filiais.</p>
       </header>
-      {usuario.perfil === 'admin' && (
-        <div className="acao-home">
-          <Link to="/modulo/cadastros?aba=4&novo=1" className="primario">+ Cadastrar filial</Link>
-          <span className="sutil">Sem filial não dá para cadastrar prédios, setores e funcionários.</span>
-        </div>
-      )}
       <Utilidades />
       <Campanhas filialId={filialId} />
     </>

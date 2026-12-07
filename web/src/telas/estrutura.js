@@ -134,7 +134,15 @@ export const filiais = {
   ],
   novo: { rotulo: 'Nova filial', quem: P.MATRIZ, campos: camposFilial },
   editar: { quem: P.MATRIZ, nome: (l) => l.nome, campos: [...camposFilial, { nome: 'ativa', rotulo: 'Ativa', tipo: 'checkbox' }],
-    inicial: (l) => ({ ...l, grau_risco: l.grau_risco ? String(l.grau_risco) : '' }) }
+    inicial: (l) => ({ ...l, grau_risco: l.grau_risco ? String(l.grau_risco) : '' }) },
+  // "Excluir" não apaga: o backend só inativa (PUT { ativa: false }) e a filial pode ser reativada.
+  acoes: [
+    { rotulo: 'Excluir', perigo: true, quem: P.MATRIZ, mostrar: (l) => l.ativa !== false, metodo: 'PUT', rota: (l) => `/filiais/${l.id}`,
+      corpo: () => ({ ativa: false }),
+      confirmar: (l) => `Excluir a filial ${l.nome}? Ela não é apagada, só fica inativa (não aparece nos cadastros novos) e pode ser reativada depois.` },
+    { rotulo: 'Reativar', quem: P.MATRIZ, mostrar: (l) => l.ativa === false, metodo: 'PUT', rota: (l) => `/filiais/${l.id}`,
+      corpo: () => ({ ativa: true }) }
+  ]
 };
 
 // ---------- Administração ----------
