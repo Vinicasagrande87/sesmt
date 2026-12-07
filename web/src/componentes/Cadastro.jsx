@@ -1,5 +1,6 @@
 // Tela de cadastro montada por configuração: lista com busca, "novo", editar, ações por linha e detalhe.
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api, query } from '../api';
 import { useSessao } from '../sessao';
 import { formatarData } from '../formato';
@@ -188,7 +189,19 @@ export default function Cadastro({ config }) {
   const ctx = { filialId, opcoes, usuario, dataBase };
   const [busca, setBusca] = useState('');
   const [filtros, setFiltros] = useState(() => Object.fromEntries((config.filtros || []).map((f) => [f.nome, f.padrao ?? ''])));
-  const [novo, setNovo] = useState(false);
+  const [parametros, setParametros] = useSearchParams();
+  // Atalho da home (?novo=1): abre o formulário de "novo" ao chegar na tela, sem reinventá-lo.
+  // A permissão é a mesma do botão "+ Novo" (config.novo.quem); o backend continua exigindo admin.
+  const [novo, setNovo] = useState(() => Boolean(config.novo && pode(usuario, config.novo.quem) && parametros.get('novo') === '1'));
+
+  // Consome ?novo=1 uma única vez, para não reabrir o formulário ao trocar de aba ou voltar à tela.
+  useEffect(() => {
+    if (parametros.get('novo') === '1') {
+      const proximos = new URLSearchParams(parametros);
+      proximos.delete('novo');
+      setParametros(proximos, { replace: true });
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [editando, setEditando] = useState(null);
   const [aberto, setAberto] = useState(null);
 

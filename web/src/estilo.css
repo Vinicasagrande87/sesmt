@@ -336,6 +336,7 @@ textarea:focus { border-color: var(--verde-agua); box-shadow: 0 0 0 3px var(--ve
 .area .apresentacao h1 { font-size: 2.8rem; letter-spacing: 0.12em; color: var(--verde-agua-escuro); }
 .apresentacao h1::after { content: ''; display: block; width: 64px; height: 3px; margin: 0.6rem auto 0; background: var(--dourado); border-radius: 2px; }
 .apresentacao p { max-width: 640px; margin: 0.8rem auto 0; color: var(--sutil); font-size: 1rem; }
+.acao-home { display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
 .utilidades { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.3rem 0.2rem 0.9rem; margin-bottom: 1.4rem; scrollbar-width: thin; justify-content: safe center; }
 .utilidade {
   flex: 0 0 auto; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.7rem 0.3rem;
