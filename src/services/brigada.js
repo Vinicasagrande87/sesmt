@@ -51,7 +51,7 @@ async function situacaoBrigada(db, req, filtros = {}, { dias = 30, dataBase = nu
   const comBrigada = new Set(brigadas.map((b) => b.predio_id));
   for (const p of predios) {
     if (comBrigadaNoProjeto.has(p.id) && !comBrigada.has(p.id)) {
-      itens.push({ filial_id: p.filial_id, filial: p.filial, predio_id: p.id, predio: p.nome, brigada_id: null, situacao: 'sem_brigada', detalhe: 'o PPCI vigente prevê brigada de incêndio' });
+      itens.push({ filial_id: p.filial_id, filial: p.filial, predio_id: p.id, predio: p.nome, brigada_id: null, situacao: 'sem_brigada', data_fato: null, detalhe: 'o PPCI vigente prevê brigada de incêndio' });
     }
   }
   for (const b of brigadas.sort((x, y) => doPredio.get(x.predio_id).filial.localeCompare(doPredio.get(y.predio_id).filial) || doPredio.get(x.predio_id).nome.localeCompare(doPredio.get(y.predio_id).nome))) {
@@ -65,19 +65,19 @@ async function situacaoBrigada(db, req, filtros = {}, { dias = 30, dataBase = nu
       const venc = c ? c.data_vencimento : null;
       const pessoa = { membro_id: m.id, funcionario_id: m.funcionario_id, funcionario: m.nome, funcao: m.funcao };
       if (!c || (venc && venc < dataRef)) {
-        doB.push({ ...base, ...pessoa, situacao: 'brigadista_sem_treinamento', vencimento: venc, detalhe: venc ? `${b.nome_treinamento} venceu em ${br(venc)}` : `sem ${b.nome_treinamento}` });
+        doB.push({ ...base, ...pessoa, situacao: 'brigadista_sem_treinamento', vencimento: venc, data_fato: c ? c.data_realizacao : null, detalhe: venc ? `${b.nome_treinamento} venceu em ${br(venc)}` : `sem ${b.nome_treinamento}` });
         continue;
       }
       treinados++;
-      if (venc && venc <= limite) doB.push({ ...base, ...pessoa, situacao: 'treinamento_vencendo', vencimento: venc, detalhe: `${b.nome_treinamento} vence em ${br(venc)}` });
+      if (venc && venc <= limite) doB.push({ ...base, ...pessoa, situacao: 'treinamento_vencendo', vencimento: venc, data_fato: c.data_realizacao, detalhe: `${b.nome_treinamento} vence em ${br(venc)}` });
     }
-    if (treinados < b.minimo_brigadistas) doB.push({ ...base, situacao: 'brigada_insuficiente', detalhe: `${treinados} brigadista(s) treinado(s) de ${b.minimo_brigadistas} exigido(s)` });
+    if (treinados < b.minimo_brigadistas) doB.push({ ...base, situacao: 'brigada_insuficiente', data_fato: null, detalhe: `${treinados} brigadista(s) treinado(s) de ${b.minimo_brigadistas} exigido(s)` });
     const ultimo = simulados.find((s) => s.brigada_id === b.id);
     const vencSim = somarMeses(ultimo ? ultimo.data : b.inicio, b.simulado_meses);
     const detSim = ultimo ? `último em ${br(ultimo.data)}` : 'nenhum simulado ainda';
-    if (vencSim < dataRef) doB.push({ ...base, situacao: 'simulado_atrasado', vencimento: vencSim, detalhe: detSim });
-    else if (vencSim <= limite) doB.push({ ...base, situacao: 'simulado_vencendo', vencimento: vencSim, detalhe: detSim });
-    if (!doB.length) doB.push({ ...base, situacao: 'em_dia', vencimento: vencSim, detalhe: `${treinados} treinado(s); próximo simulado até ${br(vencSim)}` });
+    if (vencSim < dataRef) doB.push({ ...base, situacao: 'simulado_atrasado', vencimento: vencSim, data_fato: ultimo ? ultimo.data : null, detalhe: detSim });
+    else if (vencSim <= limite) doB.push({ ...base, situacao: 'simulado_vencendo', vencimento: vencSim, data_fato: ultimo ? ultimo.data : null, detalhe: detSim });
+    if (!doB.length) doB.push({ ...base, situacao: 'em_dia', vencimento: vencSim, data_fato: ultimo ? ultimo.data : null, detalhe: `${treinados} treinado(s); próximo simulado até ${br(vencSim)}` });
     itens.push(...doB);
   }
   return itens;

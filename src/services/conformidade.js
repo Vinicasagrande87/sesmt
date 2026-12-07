@@ -24,10 +24,14 @@ const chaveLaudo = (i) => (i.situacao === 'funcao_sem_avaliacao' ? `sf${i.setor_
 const ORDEM_COR = ['cinza', 'verde', 'amarelo', 'vermelho'];
 const pior = (a, b) => (ORDEM_COR.indexOf(a) >= ORDEM_COR.indexOf(b) ? a : b);
 
-// Cada módulo: como calcular, a gravidade de cada item e a "unidade" que ele afeta
+// Cada módulo: como calcular, a gravidade de cada item e a "unidade" que ele afeta.
+// dataPeriodo: campo do item com a data do fato/realização usada pelo filtro De/Até dos
+// relatórios (nunca o vencimento); rotuloPeriodo diz qual data é essa. Item sem essa
+// data não entra no relatório quando há período.
 const MODULOS = {
   treinamentos: {
     nome: 'Treinamentos',
+    dataPeriodo: 'ultima_realizacao', rotuloPeriodo: 'realização',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoTreinamentos(db, req, filtros, o);
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `${i.funcionario_id}:${i.treinamento_id}` })) };
@@ -37,6 +41,7 @@ const MODULOS = {
   },
   asos: {
     nome: 'ASOs',
+    dataPeriodo: 'ultimo_exame', rotuloPeriodo: 'exame',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoAsos(db, req, filtros, o);
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: String(i.funcionario_id) })) };
@@ -46,6 +51,7 @@ const MODULOS = {
   },
   ordens_servico: {
     nome: 'Ordens de serviço',
+    dataPeriodo: 'ciencia_em', rotuloPeriodo: 'ciência',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoOrdensServico(db, req, filtros, o);
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: String(i.funcionario_id) })) };
@@ -55,6 +61,7 @@ const MODULOS = {
   },
   ppci: {
     nome: 'PPCI',
+    dataPeriodo: 'data_fato', rotuloPeriodo: 'inspeção ou serviço',
     calcular: (db, req, filtros, o) => situacaoPpci(db, req, filtros, o),
     chave: (i) => (i.nivel === 'predio' ? `p${i.predio_id}` : `e${i.equipamento_id}`),
     gravidade: (i) => (i.situacao.endsWith('_vencendo') ? 'amarelo' : 'vermelho')
@@ -62,6 +69,7 @@ const MODULOS = {
   // Ocorrências abertas ou dos últimos 12 meses: CAT fora do prazo ou investigação atrasada = vermelho
   ocorrencias: {
     nome: 'Ocorrências (CAT e investigação)',
+    dataPeriodo: 'data', rotuloPeriodo: 'ocorrência',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoOcorrencias(db, req, filtros, { dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `o${i.ocorrencia_id}` })) };
@@ -72,6 +80,7 @@ const MODULOS = {
   // Plano de ação: atrasada = vermelho; vence em até 30 dias = amarelo
   acoes: {
     nome: 'Plano de ação',
+    dataPeriodo: 'criada_em', rotuloPeriodo: 'criação',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoAcoes(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `a${i.acao_id}` })) };
@@ -82,6 +91,7 @@ const MODULOS = {
   // Permissões de trabalho dos últimos 30 dias: vencida sem encerramento = vermelho; já começou sem todas as assinaturas = amarelo
   permissoes: {
     nome: 'Permissões de trabalho',
+    dataPeriodo: 'data', rotuloPeriodo: 'início',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoPermissoes(db, req, filtros, { dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `pt${i.pt_id}` })) };
@@ -92,6 +102,7 @@ const MODULOS = {
   // Terceirizadas: cada exigência de cada contrato ativo (PGR/PCMSO da empresa; ASO, integração e treinamentos de quem está alocado)
   terceiros: {
     nome: 'Terceirizadas',
+    dataPeriodo: 'data_documento', rotuloPeriodo: 'documento',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoTerceiros(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `${i.contrato_id}:${i.trabalhador_id || 'e'}:${i.exigencia}` })) };
@@ -102,6 +113,7 @@ const MODULOS = {
   // CIPA: cada filial tem os seus itens (ou um "em dia"); edital chegando e grau de risco não informado = amarelo
   cipa: {
     nome: 'CIPA',
+    dataPeriodo: 'data_fato', rotuloPeriodo: 'mandato',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoCipa(db, req, filtros, { dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `${i.situacao === 'em_dia' ? 'ok' : i.situacao}:${i.membro_id || ''}` })) };
@@ -113,6 +125,7 @@ const MODULOS = {
   // Filial obrigada sem SESMT, ou SESMT com equipe abaixo do Anexo II = vermelho; registro e cadastro incompletos = amarelo.
   sesmt: {
     nome: 'SESMT (NR-4)',
+    dataPeriodo: 'data_fato', rotuloPeriodo: 'início do serviço',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoSesmt(db, req.usuario.perfil === 'admin' ? null : req.usuario.filiais, filtros, { dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: chaveSesmt(i) })) };
@@ -124,6 +137,7 @@ const MODULOS = {
   // Laudos: sem LTCAT ou revisão vencida = vermelho; setor/função fora do LTCAT ou revisão chegando = amarelo
   laudos: {
     nome: 'Laudos (LTCAT, insalubridade, periculosidade)',
+    dataPeriodo: 'data_emissao', rotuloPeriodo: 'emissão',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoLaudos(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: chaveLaudo(i) })) };
@@ -134,6 +148,7 @@ const MODULOS = {
   // NR-13: cada equipamento ativo; inapto, sem inicial, extraordinária, vencida ou sem operador treinado = vermelho
   nr13: {
     nome: 'NR-13 (caldeiras, vasos, tubulações, tanques)',
+    dataPeriodo: 'ultima_inspecao', rotuloPeriodo: 'última inspeção',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoNr13(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `q${i.equipamento_id}` })) };
@@ -144,6 +159,7 @@ const MODULOS = {
   // Inspeções configuráveis: rotina atrasada ou não conformidade crítica sem ação = vermelho
   checklists: {
     nome: 'Inspeções (checklists)',
+    dataPeriodo: 'data_fato', rotuloPeriodo: 'inspeção',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoChecklists(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: i.rotina_id ? `r${i.rotina_id}` : `i${i.inspecao_id}` })) };
@@ -154,6 +170,7 @@ const MODULOS = {
   // Brigada: prédio sem brigada exigida, abaixo do mínimo, brigadista sem treinamento ou simulado atrasado = vermelho
   brigada: {
     nome: 'Brigada de incêndio e simulados',
+    dataPeriodo: 'data_fato', rotuloPeriodo: 'treinamento ou simulado',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoBrigada(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `p${i.predio_id}` })) };
@@ -164,6 +181,7 @@ const MODULOS = {
   // Produtos químicos: produto perigoso sem FDS = vermelho; classificação incompleta, FDS antiga ou não perigoso sem FDS = amarelo
   produtos_quimicos: {
     nome: 'Produtos químicos (FDS)',
+    dataPeriodo: 'data_revisao', rotuloPeriodo: 'revisão da FDS',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoProdutos(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `l${i.local_id}` })) };
@@ -174,6 +192,7 @@ const MODULOS = {
   // eSocial SST (só filiais configuradas): envio atrasado, rejeitado ou dados faltando depois do prazo = vermelho
   esocial: {
     nome: 'eSocial SST (S-2210, S-2220, S-2240)',
+    dataPeriodo: 'data_referencia', rotuloPeriodo: 'referência',
     async calcular(db, req, filtros, o) {
       const itens = await situacaoEsocial(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
       return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `${i.tipo}:${i.origem_id}` })) };

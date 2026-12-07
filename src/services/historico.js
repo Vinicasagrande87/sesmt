@@ -8,6 +8,20 @@ const { noEscopo } = require('../utils/escopo');
 const { ErroDeNegocio } = require('../utils/erros');
 const { hoje, dataValida, somarDias, fimDoDia } = require('../utils/datas');
 
+// ?data_inicio=AAAA-MM-DD&data_fim=AAAA-MM-DD: só os itens cuja data do fato/realização
+// cai no período (inclusive nas duas pontas). Diferente da data-base, o fim pode ser
+// futuro (ex.: planejar os treinamentos realizados de 10/12/2026 a 01/01/2027). Sem as
+// duas datas, sem filtro de período.
+function lerPeriodo(query) {
+  const inicio = query && query.data_inicio;
+  const fim = query && query.data_fim;
+  if ((inicio === undefined || inicio === '') && (fim === undefined || fim === '')) return { dataInicio: null, dataFim: null };
+  if (!inicio || !fim) throw new ErroDeNegocio(400, 'informe data_inicio e data_fim');
+  if (!dataValida(inicio) || !dataValida(fim)) throw new ErroDeNegocio(400, 'data_inicio e data_fim devem estar no formato AAAA-MM-DD');
+  if (inicio > fim) throw new ErroDeNegocio(400, 'data_inicio não pode ser depois de data_fim');
+  return { dataInicio: inicio, dataFim: fim };
+}
+
 // ?data_base=AAAA-MM-DD. Hoje ou vazio = situação atual (dataBase null).
 function lerDataBase(query) {
   const valor = query && query.data_base;
@@ -89,4 +103,4 @@ function lerDias(query, nome, padrao) {
   return n;
 }
 
-module.exports = { lerDataBase, funcionariosNaData, filtrarPendencias, lerDias };
+module.exports = { lerDataBase, lerPeriodo, funcionariosNaData, filtrarPendencias, lerDias };

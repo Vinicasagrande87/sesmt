@@ -89,7 +89,7 @@ async function situacaoCipa(db, req, filtros = {}, { dataBase = null } = {}) {
     }
     const membros = await db('cipa_membros as m').join('funcionarios as fu', 'fu.id', 'm.funcionario_id').where('m.mandato_id', mandato.id)
       .where('m.inicio', '<=', dataRef).andWhere((w) => w.whereNull('m.fim').orWhere('m.fim', '>', dataRef)).select('m.*', 'fu.nome');
-    const mb = { mandato_id: mandato.id, mandato_fim: mandato.fim };
+    const mb = { mandato_id: mandato.id, mandato_fim: mandato.fim, data_fato: mandato.inicio }; // data do fato para o filtro De/Até dos relatórios
     if (mandato.tipo === 'designado') {
       if (!membros.some((m) => m.representacao === 'designado')) add('sem_designado', mb);
     } else {
@@ -106,7 +106,7 @@ async function situacaoCipa(db, req, filtros = {}, { dataBase = null } = {}) {
       const ultima = await db('cipa_reunioes as r').leftJoin('cipa_reuniao_anulacoes as n', 'n.reuniao_id', 'r.id').whereNull('n.id')
         .where({ 'r.mandato_id': mandato.id, 'r.tipo': 'ordinaria' }).where('r.data', '<=', dataRef).max({ data: 'r.data' }).first();
       const desde = ultima && ultima.data ? ultima.data : mandato.inicio;
-      if (diasEntre(desde, dataRef) - 1 > DIAS_REUNIAO) add('reuniao_atrasada', { ...mb, detalhe: ultima && ultima.data ? `última ordinária em ${desde.split('-').reverse().join('/')}` : 'nenhuma reunião ordinária no mandato', vencimento: somarDias(desde, DIAS_REUNIAO) });
+      if (diasEntre(desde, dataRef) - 1 > DIAS_REUNIAO) add('reuniao_atrasada', { ...mb, data_fato: desde, detalhe: ultima && ultima.data ? `última ordinária em ${desde.split('-').reverse().join('/')}` : 'nenhuma reunião ordinária no mandato', vencimento: somarDias(desde, DIAS_REUNIAO) });
 
       // Próxima eleição: edital até 60 dias antes do início do próximo mandato
       const proximoInicio = somarDias(mandato.fim, 1);

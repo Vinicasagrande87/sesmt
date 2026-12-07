@@ -80,13 +80,14 @@ async function situacaoTerceiros(db, req, filtros = {}, { dias = 30, dataBase = 
     for (const tipo of EXIGIDOS_EMPRESA) {
       const d = melhor(docs.filter((x) => x.empresa_id === c.empresa_id && !x.trabalhador_id && x.tipo === tipo), tipo);
       itens.push({ ...base, trabalhador_id: null, trabalhador: null, tipo, exigencia: DOCS_EMPRESA[tipo], situacao: situacaoDoDocumento(d, tipo, dataRef, limite),
-        vencimento: d ? d.data_vencimento : null, documento_id: d ? d.id : null });
+        vencimento: d ? d.data_vencimento : null, documento_id: d ? d.id : null, data_documento: d ? d.data_documento : null });
     }
     const requisitos = await requisitosDosTreinamentos(db, c.treinamentos_exigidos);
     for (const t of alocacoes.filter((a) => a.contrato_id === c.id)) {
       const meus = docs.filter((x) => x.trabalhador_id === t.id);
       const linha = (tipo, exigencia, d) => ({ ...base, trabalhador_id: t.id, trabalhador: t.nome, tipo, exigencia,
         situacao: situacaoDoDocumento(d, tipo, dataRef, limite), vencimento: d ? d.data_vencimento : null, documento_id: d ? d.id : null,
+        data_documento: d ? d.data_documento : null, // data do fato para o filtro De/Até dos relatórios
         ...(tipo === 'aso' && d && d.resultado === 'apto_restricao' ? { com_restricao: true } : {}) });
       itens.push(linha('aso', 'ASO', melhor(meus.filter((x) => x.tipo === 'aso'), 'aso')));
       itens.push(linha('integracao', 'Integração de segurança', melhor(meus.filter((x) => x.tipo === 'integracao'), 'integracao')));

@@ -222,7 +222,7 @@ async function situacaoSesmt(db, filiaisVisiveis, filtros = {}, { dataBase = nul
   for (const s of servicos) {
     const sede = filiais.find((f) => f.filial_id === s.filial_sede_id);
     if (!sede) continue;
-    const base = { servico_id: s.id, servico: s.nome, modalidade: s.modalidade };
+    const base = { servico_id: s.id, servico: s.nome, modalidade: s.modalidade, data_fato: s.inicio }; // data do fato para o filtro De/Até dos relatórios
     const exigido = exigidoDoServico(s, filiais);
     const { faltas } = conferirEquipe(exigido.exigido, s.profissionais);
     if (faltas.length) add(sede, 'equipe_incompleta', { ...base, detalhe: faltas.join('; ') });
@@ -240,7 +240,7 @@ async function situacaoSesmt(db, filiaisVisiveis, filtros = {}, { dataBase = nul
   for (const f of filiais) {
     if (itens.some((i) => i.filial_id === f.filial_id)) continue;
     const s = servicoDa(f.filial_id);
-    add(f, s ? 'em_dia' : 'nao_obrigado', s ? { servico_id: s.id, servico: s.nome, modalidade: s.modalidade } : {});
+    add(f, s ? 'em_dia' : 'nao_obrigado', s ? { servico_id: s.id, servico: s.nome, modalidade: s.modalidade, data_fato: s.inicio } : {});
   }
 
   return itens

@@ -6,10 +6,10 @@ const { paginar } = require('../utils/paginacao');
 const { ErroDeNegocio } = require('../utils/erros');
 const { auditar } = require('../utils/auditoria');
 const { ehAdmin, noEscopo } = require('../utils/escopo');
-const { hoje } = require('../utils/datas');
+const { hoje, paraISO } = require('../utils/datas');
 const { idValido } = require('../utils/validacao');
 const { gerarCodigo } = require('../utils/codigo');
-const { lerDataBase, lerDias } = require('../services/historico');
+const { lerDataBase, lerPeriodo, lerDias } = require('../services/historico');
 const { painelConformidade, consolidar } = require('../services/conformidade');
 const { DIAS_EQUIPAMENTO, DIAS_ALVARA } = require('../services/ppci');
 const { RELATORIOS, rotulo, CORES } = require('../relatorios/definicoes');
@@ -20,6 +20,7 @@ const FORMATOS = {
   xlsx: { mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', gerar: gerarExcel }
 };
 const sha256 = (dados) => crypto.createHash('sha256').update(dados).digest('hex');
+const br = (d) => d.split('-').reverse().join('/');
 
 // Filiais do relatório: a pedida (se o usuário enxerga) ou todas as do seu escopo
 async function filiaisDoRelatorio(req) {
@@ -38,7 +39,8 @@ function opcoes(req) {
     dias: lerDias(req.query, 'dias', 30),
     diasAlvara: lerDias(req.query, 'dias_alvara', DIAS_ALVARA),
     diasEquipamento: lerDias(req.query, 'dias_equipamento', DIAS_EQUIPAMENTO),
-    dataBase: lerDataBase(req.query).dataBase
+    dataBase: lerDataBase(req.query).dataBase,
+    periodo: lerPeriodo(req.query)
   };
 }
 
@@ -69,6 +71,7 @@ async function montar(req, tipo, filiais, o) {
       '% em dia': g.percentual === null ? '—' : `${String(g.percentual).replace('.', ',')}%`
     };
     textos.push(`Aviso de vencimento: treinamentos/ASO ${o.dias} dias, equipamentos ${o.diasEquipamento} dias, alvará ${o.diasAlvara} dias`);
+    if (o.periodo.dataInicio) textos.push('Período não aplicado ao painel de conformidade: o painel é um retrato na data-base.');
     return { itens, resumo, textos, gravidade: definicao.gravidade };
   }
 
@@ -83,8 +86,21 @@ async function montar(req, tipo, filiais, o) {
   const todas = req.query.todas === 'true';
   const ids = new Set(filiais.map((f) => f.id)); // só filiais ativas do relatório
   const doRelatorio = calculado.itens.filter((i) => ids.has(i.filial_id));
-  const itens = todas ? doRelatorio : doRelatorio.filter((i) => modulo.gravidade(i));
-  const totais = consolidar(modulo, doRelatorio, calculado.unidades.filter((u) => ids.has(u.filial_id)));
+  // Período De/Até: só os itens cuja data do fato/realização (modulo.dataPeriodo) cai no
+  // período, inclusive nas duas pontas; item sem essa data não entra. Os totais passam a
+  // contar só as unidades com item no período, para não contar como "em dia" quem não
+  // teve fato no período.
+  let noPeriodo = doRelatorio;
+  let unidadesPeriodo = calculado.unidades.filter((u) => ids.has(u.filial_id));
+  const { dataInicio, dataFim } = o.periodo;
+  if (dataInicio && modulo.dataPeriodo) {
+    const campo = modulo.dataPeriodo;
+    noPeriodo = doRelatorio.filter((i) => { const d = paraISO(i[campo]); return d && d >= dataInicio && d <= dataFim; });
+    const chaves = new Set(noPeriodo.map((i) => modulo.chave(i)));
+    unidadesPeriodo = unidadesPeriodo.filter((u) => chaves.has(u.chave));
+  }
+  const itens = todas ? noPeriodo : noPeriodo.filter((i) => modulo.gravidade(i));
+  const totais = consolidar(modulo, noPeriodo, unidadesPeriodo);
   const resumo = { 'Verificados': totais.total, 'Em dia': totais.em_dia, 'Atenção': totais.amarelo, 'Crítico': totais.vermelho };
   for (const i of itens) resumo[rotulo(i.situacao)] = (resumo[rotulo(i.situacao)] || 0) + 1;
 
@@ -92,6 +108,7 @@ async function montar(req, tipo, filiais, o) {
   if (predio) textos.push(`Prédio: ${predio.nome}`);
   textos.push(todas ? 'Todos os itens (inclusive em dia)' : 'Somente o que precisa de ação');
   textos.push(tipo === 'ppci' ? `Aviso: equipamentos ${o.diasEquipamento} dias, alvará ${o.diasAlvara} dias` : `Aviso de vencimento: ${o.dias} dias`);
+  if (dataInicio) textos.push(`Período (${modulo.rotuloPeriodo || 'data do fato'}): ${br(dataInicio)} a ${br(dataFim)}`);
   return { itens, resumo, textos, gravidade: (i) => modulo.gravidade(i) };
 }
 
@@ -104,7 +121,7 @@ module.exports = {
     return res.json({ data_base: o.dataBase || hoje(), atual: !o.dataBase, ...painel });
   },
 
-  // GET /relatorios/:tipo?formato=pdf|xlsx&filial_id=&setor_id=&predio_id=&data_base=&todas=true&dias=
+  // GET /relatorios/:tipo?formato=pdf|xlsx&filial_id=&setor_id=&predio_id=&data_base=&todas=true&dias=&data_inicio=&data_fim=
   async emitir(req, res) {
     const tipo = req.params.tipo;
     if (!RELATORIOS[tipo]) throw new ErroDeNegocio(404, `Relatório desconhecido. Tipos: ${Object.keys(RELATORIOS).join(', ')}`);
@@ -115,7 +132,7 @@ module.exports = {
     const dataBase = o.dataBase || hoje();
 
     const { itens, resumo, textos, gravidade } = await montar(req, tipo, filiais, o);
-    const parametros = Object.fromEntries(['filial_id', 'setor_id', 'predio_id', 'todas', 'dias', 'dias_alvara', 'dias_equipamento']
+    const parametros = Object.fromEntries(['filial_id', 'setor_id', 'predio_id', 'todas', 'dias', 'dias_alvara', 'dias_equipamento', 'data_inicio', 'data_fim']
       .filter((k) => req.query[k] !== undefined).map((k) => [k, req.query[k]]));
     const definicao = RELATORIOS[tipo];
     const conteudo = { tipo, titulo: definicao.titulo, data_base: dataBase, atual: !o.dataBase, filiais: filiais.map((f) => f.nome), parametros, resumo, itens };

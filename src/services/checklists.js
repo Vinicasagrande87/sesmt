@@ -54,13 +54,13 @@ async function situacaoChecklists(db, req, filtros = {}, { dias = 30, dataBase =
     if (vencimento < dataRef) situacao = 'atrasada';
     else if (vencimento <= somarDias(dataRef, janela(r.periodicidade_dias, dias))) situacao = 'vencendo';
     const temNc = u && u.nao_conformidades > 0 && !comAcao.has(u.id);
-    if (situacao !== 'em_dia' || !temNc) itens.push({ ...base, situacao, vencimento, detalhe, inspecao_id: u ? u.id : null });
-    if (temNc) itens.push({ ...base, situacao: 'nao_conformidade_sem_acao', vencimento: null, inspecao_id: u.id, criticas: u.criticas,
+    if (situacao !== 'em_dia' || !temNc) itens.push({ ...base, situacao, vencimento, detalhe, inspecao_id: u ? u.id : null, data_fato: u ? u.data : null });
+    if (temNc) itens.push({ ...base, situacao: 'nao_conformidade_sem_acao', vencimento: null, inspecao_id: u.id, criticas: u.criticas, data_fato: u.data,
       detalhe: `${u.nao_conformidades} não conformidade(s)${u.criticas ? `, ${u.criticas} crítica(s)` : ''} na inspeção de ${br(u.data)}` });
   }
   for (const i of inspecoes.filter((x) => !x.rotina_id && x.nao_conformidades > 0 && !comAcao.has(x.id))) {
     itens.push({ filial_id: i.filial_id, filial: i.filial, rotina_id: null, modelo: i.modelo_nome, local: i.local_descricao, responsavel: null,
-      situacao: 'nao_conformidade_sem_acao', vencimento: null, inspecao_id: i.id, criticas: i.criticas,
+      situacao: 'nao_conformidade_sem_acao', vencimento: null, inspecao_id: i.id, criticas: i.criticas, data_fato: i.data,
       detalhe: `inspeção avulsa de ${br(i.data)}: ${i.nao_conformidades} não conformidade(s)${i.criticas ? `, ${i.criticas} crítica(s)` : ''}` });
   }
   return itens;

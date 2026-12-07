@@ -304,5 +304,13 @@ export const campanhas = {
       { nome: 'ativa', rotulo: 'Ativa', tipo: 'checkbox' }
     ],
     rota: (l) => `/campanhas/${l.id}`
-  }
+  },
+  // "Excluir" não apaga: o backend só inativa (PUT { ativa: false }) e o anúncio sai da home.
+  acoes: [
+    { rotulo: 'Excluir', perigo: true, quem: P.GESTAO, mostrar: (l) => l.ativa !== false, metodo: 'PUT', rota: (l) => `/campanhas/${l.id}`,
+      corpo: () => ({ ativa: false }),
+      confirmar: (l) => `Excluir o anúncio "${l.titulo}"? Ele sai da página inicial e pode ser reativado depois em Administração › Campanhas.` },
+    { rotulo: 'Reativar', quem: P.GESTAO, mostrar: (l) => l.ativa === false, metodo: 'PUT', rota: (l) => `/campanhas/${l.id}`,
+      corpo: () => ({ ativa: true }) }
+  ]
 };

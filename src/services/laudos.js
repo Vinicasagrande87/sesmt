@@ -76,7 +76,8 @@ async function situacaoLaudos(db, req, filtros = {}, { dias = 30, dataBase = nul
     const ltcat = daFilial.find((l) => l.tipo === 'ltcat');
     if (!ltcat && quem.length) add('sem_ltcat', { detalhe: `${quem.length} empregado(s) sem LTCAT vigente` });
     for (const l of daFilial) {
-      const base = { laudo_id: l.id, tipo: l.tipo, laudo: TIPOS[l.tipo], vencimento: l.revisar_ate, lancado_depois: l.lancado_depois };
+      const base = { laudo_id: l.id, tipo: l.tipo, laudo: TIPOS[l.tipo], vencimento: l.revisar_ate, lancado_depois: l.lancado_depois,
+        data_emissao: l.data_emissao }; // data do fato para o filtro De/Até dos relatórios
       if (l.revisar_ate && l.revisar_ate < dataRef) add('revisao_vencida', base);
       else if (l.revisar_ate && l.revisar_ate <= limite) add('revisao_vencendo', base);
     }
