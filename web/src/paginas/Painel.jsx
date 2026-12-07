@@ -45,7 +45,7 @@ function Utilidades() {
 // Campanhas e divulgações vigentes (cadastradas em Administração › Campanhas)
 function Campanhas({ filialId }) {
   const { usuario } = useSessao();
-  const { dados } = useApi(`/campanhas/vigentes${query({ filial_id: filialId })}`);
+  const { dados, recarregar } = useApi(`/campanhas/vigentes${query({ filial_id: filialId })}`);
   const lista = dados || [];
   if (!lista.length) {
     return (
@@ -57,11 +57,23 @@ function Campanhas({ filialId }) {
       </section>
     );
   }
-  return <section className="campanhas">{lista.map((c) => <Campanha key={c.id} c={c} />)}</section>;
+  return <section className="campanhas">{lista.map((c) => <Campanha key={c.id} c={c} aoExcluir={recarregar} />)}</section>;
 }
 
-function Campanha({ c }) {
+function Campanha({ c, aoExcluir }) {
+  const { usuario } = useSessao();
   const [img, setImg] = useState(null);
+  const [erro, setErro] = useState('');
+  const podePublicar = ['admin', 'gestor'].includes(usuario.perfil);
+  // "Excluir" não apaga: só inativa (PUT { ativa: false }) e o anúncio sai da home.
+  async function excluir() {
+    if (!window.confirm(`Excluir o anúncio "${c.titulo}"? Ele sai da página inicial e pode ser reativado depois em Administração › Campanhas.`)) return;
+    setErro('');
+    try {
+      await api.put(`/campanhas/${c.id}`, { ativa: false });
+      aoExcluir();
+    } catch (e) { setErro(e.message); }
+  }
   useEffect(() => {
     if (!c.imagem_id) { setImg(null); return undefined; }
     let url = null;
@@ -76,6 +88,13 @@ function Campanha({ c }) {
         <strong>{c.titulo}</strong>
         {c.texto && <p>{c.texto}</p>}
         <small>{c.filial || 'Todas as filiais'}{c.fim ? ` · até ${formatarData(c.fim)}` : ''}</small>
+        {podePublicar && (
+          <div className="acoes-linha">
+            <Link to="/modulo/administracao?aba=0" className="link-mini">Editar</Link>
+            <button type="button" className="mini perigo" onClick={excluir}>Excluir</button>
+          </div>
+        )}
+        {erro && <p className="erro">{erro}</p>}
         {c.link && <a href={c.link} target="_blank" rel="noopener noreferrer" className="campanha-link">Saiba mais</a>}
       </div>
     </article>

@@ -114,6 +114,7 @@ async function situacaoNr13(db, req, filtros = {}, { dias = 30, dataBase = null 
     const doEq = [];
     const add = (situacao, extra = {}) => doEq.push({ ...base, situacao, ...extra });
     const daqui = inspecoes.filter((i) => i.equipamento_id === eq.id);
+    base.ultima_inspecao = daqui[0] ? daqui[0].data_inspecao : null; // data do fato para o filtro De/Até dos relatórios
     const prazos = prazosMeses(eq, { spie: eq.possui_spie, equipamentos });
     const exames = daqui.filter((i) => i.tipo !== 'teste_valvulas');
 

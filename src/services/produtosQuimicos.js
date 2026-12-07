@@ -55,6 +55,7 @@ async function situacaoProdutos(db, req, filtros = {}, { dias = 30, dataBase = n
       produto: l.produto, fabricante: l.fabricante, perigoso: l.perigoso };
     const doLocal = [];
     const d = fds.get(l.produto_id);
+    base.data_revisao = d ? d.data_revisao : null; // data do fato para o filtro De/Até dos relatórios
     if (!d) doLocal.push({ ...base, situacao: 'sem_fds', vencimento: null, detalhe: 'nenhuma FDS anexada ao produto' });
     if (!classificacaoCompleta(l)) doLocal.push({ ...base, situacao: 'classificacao_incompleta', vencimento: null, detalhe: 'faltam pictograma, palavra de advertência ou frases H (rótulo)' });
     if (d) {

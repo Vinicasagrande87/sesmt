@@ -102,6 +102,7 @@ async function situacaoAcoes(db, req, filtros = {}, { dias = 30, dataBase = null
       acao_id: a.id, numero: numero(a), filial_id: a.filial_id, filial: a.filial, titulo: a.titulo,
       origem_tipo: a.origem_tipo, origem_id: a.origem_id, origem: a.origem_descricao, tipo_medida: a.tipo_medida, prioridade: a.prioridade,
       responsavel_id: a.responsavel_id, responsavel: a.responsavel, prazo, status, situacao,
+      criada_em: dataLocal(a.created_at), // data do fato para o filtro De/Até dos relatórios
       dias_atraso: situacao === 'atrasada' ? diasEntre(prazo, dataRef) - 1 : 0, reprogramacoes: a.reprogramacoes
     });
   }

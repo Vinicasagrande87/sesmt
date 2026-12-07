@@ -1,4 +1,5 @@
-// Relatórios: PDF/Excel de todas as áreas e por área, com código de verificação
+// Relatórios: PDF/Excel de todas as áreas e por área, com código de verificação.
+// Filtros no topo: tema do relatório e período De/Até (pela data de realização do item).
 import { useState } from 'react';
 import { query } from '../api';
 import { useSessao } from '../sessao';
@@ -25,44 +26,79 @@ const POR_AREA = [
   { tipo: 'esocial', titulo: 'eSocial SST — S-2210, S-2220 e S-2240', descricao: 'Eventos S-2210, S-2220 e S-2240' }
 ];
 
+const TEMAS = [
+  { tipo: 'todos', titulo: 'Todos os temas' },
+  { tipo: 'conformidade', titulo: 'Todas as áreas (conformidade)' },
+  ...POR_AREA
+];
+
 export function Relatorios() {
   const { filialId, dataBase } = useSessao();
   const params = { filial_id: filialId, data_base: dataBase };
   const [busca, setBusca] = useState('');
+  const [tema, setTema] = useState('todos');
+  const [dataInicio, setDataInicio] = useState('');
+  const [dataFim, setDataFim] = useState('');
+  const periodoPreenchido = Boolean(dataInicio || dataFim);
+  const periodoValido = (!dataInicio && !dataFim) || (dataInicio && dataFim && dataInicio <= dataFim);
+  // O período só vai para a API quando as duas datas estão preenchidas e válidas;
+  // sem período, vale o comportamento atual. O fim pode ser futuro.
+  const paramsPeriodo = periodoValido && dataInicio ? { ...params, data_inicio: dataInicio, data_fim: dataFim } : params;
   const termo = busca.trim().toLowerCase();
-  const areas = POR_AREA.filter((r) => !termo || `${r.titulo} ${r.descricao}`.toLowerCase().includes(termo));
+  const areas = POR_AREA.filter((r) => (tema === 'todos' || r.tipo === tema) && (!termo || `${r.titulo} ${r.descricao}`.toLowerCase().includes(termo)));
+  const mostrarConformidade = tema === 'todos' || tema === 'conformidade';
 
   return (
     <>
       <section>
-        <h2 className="secao">Todas as áreas — Painel de conformidade</h2>
-        <p className="sutil">Semáforo por filial e por módulo. O PDF sai com código de verificação, como os relatórios de cada módulo.</p>
-        <Conformidade params={params} />
-      </section>
-      <section>
-        <h2 className="secao">Relatórios por área</h2>
         <div className="filtros">
+          <label className="campo">Tema
+            <select value={tema} onChange={(e) => setTema(e.target.value)} aria-label="Tema do relatório">
+              {TEMAS.map((t) => <option key={t.tipo} value={t.tipo}>{t.titulo}</option>)}
+            </select>
+          </label>
+          <label className="campo">De
+            <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} aria-label="De" />
+          </label>
+          <label className="campo">Até
+            <input type="date" value={dataFim} onChange={(e) => setDataFim(e.target.value)} aria-label="Até" />
+          </label>
           <input type="search" placeholder="Buscar relatório" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar relatório" />
         </div>
-        {areas.length === 0
-          ? <p className="vazio">Nada encontrado.</p>
-          : (
-            <div className="tabela-rolagem">
-              <table className="tabela">
-                <thead><tr><th>Relatório</th><th>Descrição</th><th>Baixar</th></tr></thead>
-                <tbody>
-                  {areas.map((r) => (
-                    <tr key={r.tipo}>
-                      <td><strong>{r.titulo}</strong></td>
-                      <td>{r.descricao}</td>
-                      <td><BotoesRelatorio tipo={r.tipo} params={params} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <p className="sutil">O período filtra pela data de realização do item — treinamentos pela realização, ASOs pelo exame, ocorrências pela data da ocorrência, e assim por diante. Sem período, vale o comportamento atual.</p>
+        {periodoPreenchido && !periodoValido && <p className="erro" role="alert">Informe as duas datas, com De até Até.</p>}
       </section>
+      {mostrarConformidade && (
+        <section>
+          <h2 className="secao">Todas as áreas — Painel de conformidade</h2>
+          <p className="sutil">Semáforo por filial e por módulo. O PDF sai com código de verificação, como os relatórios de cada módulo.</p>
+          {periodoPreenchido && <p className="sutil">O painel de conformidade é um retrato na data-base e não usa o período.</p>}
+          <Conformidade params={params} />
+        </section>
+      )}
+      {tema !== 'conformidade' && (
+        <section>
+          <h2 className="secao">Relatórios por área</h2>
+          {areas.length === 0
+            ? <p className="vazio">Nada encontrado.</p>
+            : (
+              <div className="tabela-rolagem">
+                <table className="tabela">
+                  <thead><tr><th>Relatório</th><th>Descrição</th><th>Baixar</th></tr></thead>
+                  <tbody>
+                    {areas.map((r) => (
+                      <tr key={r.tipo}>
+                        <td><strong>{r.titulo}</strong></td>
+                        <td>{r.descricao}</td>
+                        <td><BotoesRelatorio tipo={r.tipo} params={paramsPeriodo} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+        </section>
+      )}
     </>
   );
 }

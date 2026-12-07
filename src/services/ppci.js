@@ -290,14 +290,14 @@ async function situacaoPpci(db, req, filtros = {}, { dias = DIAS_EQUIPAMENTO, di
     const pn = await painelDoPredio(db, predio, { dias, diasAlvara, dataBase });
     unidades.push({ filial_id: predio.filial_id, chave: `p${predio.id}` }, ...pn.equipamentos.map((e) => ({ filial_id: predio.filial_id, chave: `e${e.id}` })));
     const base = { filial_id: predio.filial_id, filial: predio.filial, predio_id: predio.id, predio: predio.nome };
-    if (!pn.ppci) itens.push({ ...base, nivel: 'predio', situacao: 'sem_ppci' });
+    if (!pn.ppci) itens.push({ ...base, nivel: 'predio', situacao: 'sem_ppci', data_fato: null });
     if (pn.situacao_alvara !== 'vigente') {
       itens.push({ ...base, nivel: 'predio', situacao: pn.situacao_alvara === 'sem_alvara' ? 'sem_alvara' : `alvara_${pn.situacao_alvara}`,
-        data_validade: pn.alvara ? pn.alvara.data_validade : null });
+        data_validade: pn.alvara ? pn.alvara.data_validade : null, data_fato: pn.alvara ? pn.alvara.data_emissao : null });
     }
     const faltando = pn.comparacao.filter((c) => c.situacao === 'faltando');
     if (faltando.length) {
-      itens.push({ ...base, nivel: 'predio', situacao: 'divergencia_projeto',
+      itens.push({ ...base, nivel: 'predio', situacao: 'divergencia_projeto', data_fato: null,
         detalhe: faltando.map((c) => ({ tipo: c.tipo, agente: c.agente, previsto: c.previsto, instalado: c.instalado })) });
     }
     for (const eq of pn.equipamentos) {
@@ -306,6 +306,8 @@ async function situacaoPpci(db, req, filtros = {}, { dias = DIAS_EQUIPAMENTO, di
         itens.push({ ...base, nivel: 'equipamento', situacao, equipamento_id: eq.id, identificacao: eq.identificacao, tipo: eq.tipo,
           agente: eq.agente, localizacao: eq.localizacao,
           data_limite: situacao.startsWith('inspecao') ? (eq.inspecao ? eq.inspecao.proxima : null) : (manut ? manut.data_proxima : null),
+          // data do fato para o filtro De/Até: última inspeção mensal, ou o último serviço daquele tipo de manutenção
+          data_fato: situacao.startsWith('inspecao') || situacao === 'nao_conforme' ? (eq.inspecao ? eq.inspecao.data : null) : (manut ? manut.data_servico : null),
           ...(situacao === 'nao_conforme' ? { nao_conformes: eq.inspecao.nao_conformes, observacao: eq.inspecao.observacao } : {}) });
       }
     }
