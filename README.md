@@ -2,6 +2,8 @@
 
 > Sistema web para o **SESMT** (Serviço Especializado em Segurança e Medicina do Trabalho) de uma organização com várias filiais: EPI, treinamentos, exames, riscos, emergência e conformidade num só lugar, com **prova legal** de tudo o que foi entregue e realizado, pensando em fiscalizações e em futuros processos trabalhistas.
 
+**🔗 Sistema no ar:** [sesmt-xi.vercel.app/app](https://sesmt-xi.vercel.app/app/) (acesso com login; os usuários são criados pela administração)
+
 ![Node.js](https://img.shields.io/badge/Node.js-Express%205-0b5a4f?logo=nodedotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React%2019-Vite-0b5a4f?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Knex-0b5a4f?logo=postgresql&logoColor=white)
