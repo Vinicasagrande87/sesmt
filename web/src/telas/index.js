@@ -21,6 +21,7 @@ export const PAGINAS = {
   checklists: { abas: [pend, { nome: 'Rotinas', cadastro: R.rotinas }, { nome: 'Realizadas', cadastro: R.inspecoesFeitas }, { nome: 'Modelos', cadastro: R.modelos }] },
   ppci: { abas: [pend, { nome: 'Equipamentos', cadastro: EM.equipamentos }, { nome: 'PPCI', cadastro: EM.ppcis }, { nome: 'Alvarás', cadastro: EM.alvaras }, { nome: 'Prédios', cadastro: E.predios }] },
   brigada: { abas: [pend, { nome: 'Brigadas', cadastro: EM.brigadas }] },
+  acoes: { abas: [pend, { nome: 'Plano de ação', cadastro: G.acoes }, { nome: 'Minhas ações', cadastro: G.minhasAcoes }] },
   ocorrencias: { abas: [pend, { nome: 'Ocorrências', cadastro: G.ocorrencias }, { nome: 'Indicadores', cadastro: G.indicadores }] },
   cipa: { abas: [pend, { nome: 'Mandatos', cadastro: G.mandatos }, { nome: 'Dimensionamento', cadastro: G.dimensionamentoCipa }, { nome: 'Estabilidades', cadastro: G.estabilidades }] },
   sesmt: { abas: [pend, { nome: 'Serviços', cadastro: G.servicosSesmt }, { nome: 'Dimensionamento', cadastro: G.dimensionamentoSesmt }] },

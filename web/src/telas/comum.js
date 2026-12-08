@@ -20,6 +20,17 @@ export const anular = (rota, quem = P.GESTAO) => ({
   campos: [motivo]
 });
 export const baixar = (rotulo, rota, mostrar) => ({ rotulo, baixar: rota, mostrar });
+// "Abrir ação" no detalhe de um registro: cria a ação no plano de ação já ligada à origem (ocorrência, inspeção...)
+export const abrirAcao = (origemTipo, mostrar) => ({
+  rotulo: 'Abrir ação', soNoDetalhe: true, quem: P.OPERACAO, mostrar, rota: () => '/acoes',
+  campos: [
+    { nome: 'titulo', rotulo: 'Ação', obrigatorio: true }, { nome: 'prazo', rotulo: 'Prazo', tipo: 'data', obrigatorio: true },
+    { nome: 'tipo_medida', rotulo: 'Tipo de medida', tipo: 'select', opcoes: 'acoes.tipos_medida', obrigatorio: true },
+    { nome: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: 'acoes.prioridades', padrao: 'media' },
+    { nome: 'responsavel_id', rotulo: 'Responsável', tipo: 'select', fonte: 'usuarios' }, { nome: 'responsavel_nome', rotulo: 'Responsável (nome)' }
+  ],
+  transformar: (c, v, l) => ({ ...c, filial_id: l.filial_id, origem_tipo: origemTipo, origem_id: l.id })
+});
 
 // Colunas que se repetem
 export const colAnulado = { titulo: 'Situação', valor: (l) => (l.anulado || l.anulada || l.anulacao ? 'Anulado' : 'Válido'), cor: (l) => (l.anulado || l.anulada || l.anulacao ? 'cinza' : 'verde') };

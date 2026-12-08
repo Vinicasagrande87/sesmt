@@ -158,3 +158,33 @@ test('pendências, semáforo, relatório e aviso semanal (o responsável recebe 
   assert.equal(c.body.status, 'cancelada');
   assert.ok(!(await api('GET', '/acoes/pendencias?todas=true', { token: tk.outroA })).body.itens.some((i) => i.acao_id === atrasada));
 });
+
+test('telas: plano de ação no menu e "Abrir ação" nas ocorrências e inspeções, com origem aceita pela API', async () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { pathToFileURL } = require('url');
+  const web = (arq) => path.join(__dirname, '..', 'web', 'src', arq);
+  const { abrirAcao } = await import(pathToFileURL(web('telas/comum.js')).href);
+
+  // O botão manda a ação já ligada ao registro aberto (filial e origem vêm da linha)
+  const botao = abrirAcao('ocorrencia');
+  assert.equal(botao.soNoDetalhe, true);
+  assert.equal(botao.rota(), '/acoes');
+  assert.deepEqual(botao.transformar({ titulo: 'x' }, {}, { id: 5, filial_id: 2 }), { titulo: 'x', filial_id: 2, origem_tipo: 'ocorrencia', origem_id: 5 });
+
+  // As listas usadas no formulário e as origens existem na API
+  const o = (await api('GET', '/opcoes', { token: tk.admin })).body;
+  for (const campo of botao.campos.filter((c) => c.opcoes)) {
+    const [grupo, lista] = campo.opcoes.split('.');
+    assert.ok(Array.isArray(o[grupo][lista]) || typeof o[grupo][lista] === 'object', campo.opcoes);
+  }
+  const origens = JSON.stringify(o.acoes.origens);
+  assert.match(origens, /ocorrencia/);
+  assert.match(origens, /inspecao/);
+
+  // Menu, abas e os botões nas telas de origem
+  assert.match(fs.readFileSync(web('modulos.js'), 'utf8'), /chave: 'acoes'/);
+  assert.match(fs.readFileSync(web('telas/index.js'), 'utf8'), /acoes: \{ abas:/);
+  assert.match(fs.readFileSync(web('telas/gestao.js'), 'utf8'), /abrirAcao\('ocorrencia'/);
+  assert.match(fs.readFileSync(web('telas/riscos.js'), 'utf8'), /abrirAcao\('inspecao'/);
+});
