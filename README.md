@@ -30,7 +30,7 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 |---|---|
 | **Valor de prova** | Entrega de EPI, presença em treinamento, ciência de OS e DDS assinados com o **crachá (QR + PIN)**, com foto, data e hora, e um **código de verificação** público em cada documento. |
 | **Nada se apaga** | Tabelas de evidência só aceitam inclusão (trava no próprio banco), correção vira anulação com motivo, a auditoria é **encadeada por hash** e cada mês é **fechado** com a impressão digital dos registros. |
-| **"Como estava em"** | Qualquer painel ou relatório pode ser refeito na situação de uma data passada, com aviso do que foi lançado depois. |
+| **"Como estava em"** | Qualquer painel ou relatório pode ser refeito na situação de uma data passada, com aviso do que foi lançado depois. O filtro fica no módulo Relatórios e vale também para as pendências dos módulos. |
 | **Várias filiais** | Os administradores veem tudo; cada usuário só enxerga as filiais liberadas para ele, em todas as rotas (fora do escopo, a resposta é 404). |
 | **Regras das NRs** | NR-1, 4, 5, 6, 7, 10, 15, 16, 26 e 35, CAT, PPCI e eSocial (S-2210, S-2220, S-2240), escritas por quem trabalha na área há 14 anos. |
 | **Avisos automáticos** | E-mail semanal com tudo o que vence no próximo mês, por filial. |
@@ -55,7 +55,7 @@ flowchart LR
 - **Uma aplicação Express só** serve a API (`/api`), o front compilado (`/app`) e as páginas de celular (leitor de QR, presença, DDS, inspeção). No Vercel ela roda como função (`api/index.js`); na máquina, com `npm run dev`.
 - **Banco:** migrations com Knex; RLS ligado e papéis públicos do Supabase sem permissão nenhuma, para que só o servidor acesse os dados.
 - **Front:** telas montadas por configuração (`web/src/telas`). Cada módulo declara listas, filtros, formulários e ações, e componentes genéricos fazem o resto.
-- **Marca da instituição fora do código:** o logo entra por variável de ambiente (`VITE_LOGO_URL`, `VITE_LOGO_COMPLETO_URL`), e o repositório público não leva nomes nem dados reais.
+- **Marca da instituição fora do código:** o logo fica gravado no banco (`npm run enviar-marca`) e é servido sem login em `/marca/logo` e `/marca/simbolo`. As variáveis `VITE_LOGO_URL` e `VITE_LOGO_COMPLETO_URL` continuam valendo como alternativa. O repositório público não leva nomes nem dados reais.
 
 ## O que já funciona
 
@@ -165,7 +165,11 @@ flowchart LR
 - **Equipamento retirado é baixado pela gestão, com motivo:** o histórico de inspeções e manutenções continua guardado. Cada inspeção registra onde o equipamento estava naquele dia.
 
 ### Relatórios e painel de conformidade
-- **Painel de conformidade (semáforo)** por filial e por módulo (treinamentos, ASOs, ordens de serviço e PPCI):
+- **Tudo no módulo Relatórios** (grupo Gestão): o painel de conformidade, os relatórios de cada área e os filtros no topo.
+  - **Filial:** só aparece para quem enxerga mais de uma filial.
+  - **"Como estava em":** uma data passada, com o botão "voltar para hoje". Com a data escolhida, a tela avisa "Situação como estava em ...".
+  - Filial e data ficam guardadas na sessão e valem também para as pendências dos módulos.
+- **Painel de conformidade (semáforo)** por filial e por módulo: treinamentos, ASOs, ordens de serviço, PPCI, ocorrências, plano de ação, terceirizadas, CIPA, SESMT, laudos, inspeções, brigada, produtos químicos e eSocial (o DDS fica de fora):
   - vermelho: algo vencido, faltando ou sem registro;
   - amarelo: só itens vencendo ou para conferir;
   - verde: tudo em dia;
@@ -244,6 +248,7 @@ flowchart LR
 - **O responsável registra o andamento e conclui a própria ação**, mesmo com perfil consulta, e recebe e-mail quando ganha uma ação.
 - **Prazo:** só a gestão reprograma, com motivo. O prazo original e cada reprogramação ficam guardados.
 - **Só inclusão:** a linha do tempo e o histórico de prazos não se alteram nem se apagam.
+- **Botão "Abrir ação"** no detalhe das ocorrências e das inspeções: a ação já sai com a filial e a origem preenchidas.
 - **Na ocorrência:** se a investigação recomenda medidas, a ocorrência só conclui com ao menos uma ação aberta no plano.
 - **Integrações:**
   - pendências com situação "como estava em uma data";
@@ -425,7 +430,7 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 13. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
 14. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
 15. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em uso, com ajustes finos
-   - ✅ login, escolha da filial, "como estava em" uma data, painel de conformidade e tela de pendências de cada módulo, com PDF e Excel
+   - ✅ login, painel de conformidade com os filtros de filial e "como estava em" no módulo Relatórios, e tela de pendências de cada módulo, com PDF e Excel
    - ✅ cadastros e lançamentos de todos os módulos, em abas dentro de cada módulo: listas com filtros, formulários, detalhes e ações (anular, baixar PDF, encerrar, assinar etc.), montados a partir de configurações em `web/src/telas/`
    - ✅ área de administração: filiais, usuários, destinatários dos avisos, fechamentos mensais e auditoria
    - ✅ visual próprio em verde-escuro e dourado; home com atalhos de todas as utilidades; barra lateral com os **favoritos** de cada usuário (estrela ☆); foto do usuário e saída no topo; botão de próximos vencimentos
