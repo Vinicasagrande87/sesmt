@@ -2,7 +2,7 @@
 
 > Gerado por `npm run api:rotas` a partir de `src/routes.js`. Não edite à mão.
 
-São 317 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
+São 296 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcionarios`); sem o prefixo elas também funcionam, para as páginas de celular antigas.
 
 ## Combinados para o front
 
@@ -16,7 +16,7 @@ São 317 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
   - `409`: conflito com a regra (ex.: CA vencido, registro duplicado);
   - `429`: muitas tentativas (o cabeçalho `Retry-After` traz os segundos de espera).
 - **Listas e paginação:** as listas devolvem um array.
-  - Nas listas grandes (funcionários, entregas, movimentações, auditoria, ocorrências, ações, permissões, DDS e relatórios emitidos), `?pagina=1&por_pagina=50` pagina o resultado, com máximo de 500 por página.
+  - Nas listas grandes (funcionários, entregas, movimentações, auditoria, ocorrências, ações, DDS e relatórios emitidos), `?pagina=1&por_pagina=50` pagina o resultado, com máximo de 500 por página.
   - O total vem no cabeçalho `X-Total-Count`.
   - Sem `?pagina`, a resposta é a mesma de antes.
 - **Listas dos formulários:** `GET /api/opcoes` traz tipos, motivos, situações e os rótulos de cada um.
@@ -290,24 +290,6 @@ São 317 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | POST | `/api/acoes/:id/cancelar` | admin, gestor |  |
 | GET | `/api/acao-registros/:id/arquivo` | qualquer perfil logado |  |
 
-## Permissão de trabalho (NR-35, NR-33, trabalho a quente, NR-10): confere treinamento e ASO, assinatura por crachá
-
-| Método | Rota | Quem pode | Observação |
-|---|---|---|---|
-| GET | `/api/permissoes-trabalho` | qualquer perfil logado |  |
-| GET | `/api/permissoes-trabalho/pendencias` | qualquer perfil logado |  |
-| GET | `/api/permissoes-trabalho/exigencias` | qualquer perfil logado |  |
-| PUT | `/api/permissoes-trabalho/exigencias` | admin |  |
-| POST | `/api/permissoes-trabalho/conferir` | admin, gestor, tecnico |  |
-| POST | `/api/permissoes-trabalho` | admin, gestor, tecnico |  |
-| GET | `/api/permissoes-trabalho/:id` | qualquer perfil logado |  |
-| GET | `/api/permissoes-trabalho/:id/pdf` | qualquer perfil logado |  |
-| POST | `/api/permissoes-trabalho/:id/assinar` | admin, gestor, tecnico |  |
-| POST | `/api/permissoes-trabalho/:id/medicoes` | admin, gestor, tecnico |  |
-| POST | `/api/permissoes-trabalho/:id/encerrar` | admin, gestor, tecnico |  |
-| POST | `/api/permissoes-trabalho/:id/cancelar` | admin, gestor, tecnico |  |
-| POST | `/api/pt-participantes/:id/assinatura-manual` | admin, gestor, tecnico | funcionário: só gestão (no controller) |
-
 ## Terceirizadas (NR-1, 1.5.8): empresas, contratos por filial, trabalhadores, documentos e consulta de acesso
 
 | Método | Rota | Quem pode | Observação |
@@ -404,19 +386,6 @@ São 317 rotas. O front chama todas com o prefixo `/api` (ex.: `GET /api/funcion
 | GET | `/api/laudos/:id/arquivo` | qualquer perfil logado |  |
 | POST | `/api/laudos/:id/anular` | admin, gestor |  |
 | GET | `/api/funcionarios/:id/adicionais` | qualquer perfil logado |  |
-
-## NR-13: caldeiras, vasos de pressão, tubulações e tanques, com inspeções de segurança e prazos (com e sem SPIE)
-
-| Método | Rota | Quem pode | Observação |
-|---|---|---|---|
-| GET | `/api/nr13/equipamentos` | qualquer perfil logado |  |
-| GET | `/api/nr13/pendencias` | qualquer perfil logado |  |
-| POST | `/api/nr13/equipamentos` | admin, gestor, tecnico |  |
-| GET | `/api/nr13/equipamentos/:id` | qualquer perfil logado |  |
-| PUT | `/api/nr13/equipamentos/:id` | admin, gestor, tecnico |  |
-| POST | `/api/nr13/equipamentos/:id/inspecoes` | admin, gestor, tecnico |  |
-| POST | `/api/nr13-inspecoes/:id/anular` | admin, gestor |  |
-| GET | `/api/nr13-inspecoes/:id/arquivo` | qualquer perfil logado |  |
 
 ## Inspeções configuráveis (checklists): modelos, rotinas, inspeções feitas e pendências
 

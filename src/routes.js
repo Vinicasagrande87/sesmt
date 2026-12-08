@@ -14,7 +14,6 @@ const TransferenciaController = require('./controllers/TransferenciaController')
 const ArquivoController = require('./controllers/ArquivoController');
 const OcorrenciaController = require('./controllers/OcorrenciaController');
 const AcaoController = require('./controllers/AcaoController');
-const PermissaoTrabalhoController = require('./controllers/PermissaoTrabalhoController');
 const TerceiroController = require('./controllers/TerceiroController');
 const CipaController = require('./controllers/CipaController');
 const DdsController = require('./controllers/DdsController');
@@ -37,7 +36,6 @@ const AvisoController = require('./controllers/AvisoController');
 const OpcaoController = require('./controllers/OpcaoController');
 const SesmtController = require('./controllers/SesmtController');
 const LaudoController = require('./controllers/LaudoController');
-const Nr13Controller = require('./controllers/Nr13Controller');
 const ChecklistController = require('./controllers/ChecklistController');
 const BrigadaController = require('./controllers/BrigadaController');
 const ProdutoQuimicoController = require('./controllers/ProdutoQuimicoController');
@@ -277,21 +275,6 @@ routes.post('/acoes/:id/prazo', gestao, AcaoController.reprogramar);
 routes.post('/acoes/:id/cancelar', gestao, AcaoController.cancelar);
 routes.get('/acao-registros/:id/arquivo', AcaoController.arquivo);
 
-// Permissão de trabalho (NR-35, NR-33, trabalho a quente, NR-10): confere treinamento e ASO, assinatura por crachá
-routes.get('/permissoes-trabalho', PermissaoTrabalhoController.index);
-routes.get('/permissoes-trabalho/pendencias', PermissaoTrabalhoController.pendencias);
-routes.get('/permissoes-trabalho/exigencias', PermissaoTrabalhoController.exigencias);
-routes.put('/permissoes-trabalho/exigencias', matriz, PermissaoTrabalhoController.definirExigencias);
-routes.post('/permissoes-trabalho/conferir', operacao, PermissaoTrabalhoController.conferir);
-routes.post('/permissoes-trabalho', operacao, PermissaoTrabalhoController.create);
-routes.get('/permissoes-trabalho/:id', PermissaoTrabalhoController.show);
-routes.get('/permissoes-trabalho/:id/pdf', PermissaoTrabalhoController.pdf);
-routes.post('/permissoes-trabalho/:id/assinar', operacao, PermissaoTrabalhoController.assinar);
-routes.post('/permissoes-trabalho/:id/medicoes', operacao, PermissaoTrabalhoController.medicao);
-routes.post('/permissoes-trabalho/:id/encerrar', operacao, PermissaoTrabalhoController.encerrar);
-routes.post('/permissoes-trabalho/:id/cancelar', operacao, PermissaoTrabalhoController.cancelar);
-routes.post('/pt-participantes/:id/assinatura-manual', operacao, PermissaoTrabalhoController.assinaturaManual); // funcionário: só gestão (no controller)
-
 // Terceirizadas (NR-1, 1.5.8): empresas, contratos por filial, trabalhadores, documentos e consulta de acesso
 routes.get('/terceiros/empresas', TerceiroController.empresas);
 routes.post('/terceiros/empresas', operacao, TerceiroController.criarEmpresa);
@@ -374,16 +357,6 @@ routes.get('/laudos/:id', LaudoController.show);
 routes.get('/laudos/:id/arquivo', LaudoController.arquivo);
 routes.post('/laudos/:id/anular', gestao, LaudoController.anular);
 routes.get('/funcionarios/:id/adicionais', LaudoController.doFuncionario);
-
-// NR-13: caldeiras, vasos de pressão, tubulações e tanques, com inspeções de segurança e prazos (com e sem SPIE)
-routes.get('/nr13/equipamentos', Nr13Controller.index);
-routes.get('/nr13/pendencias', Nr13Controller.pendencias);
-routes.post('/nr13/equipamentos', operacao, Nr13Controller.create);
-routes.get('/nr13/equipamentos/:id', Nr13Controller.show);
-routes.put('/nr13/equipamentos/:id', operacao, Nr13Controller.update);
-routes.post('/nr13/equipamentos/:id/inspecoes', operacao, Nr13Controller.inspecao);
-routes.post('/nr13-inspecoes/:id/anular', gestao, Nr13Controller.anular);
-routes.get('/nr13-inspecoes/:id/arquivo', Nr13Controller.arquivo);
 
 // Inspeções configuráveis (checklists): modelos, rotinas, inspeções feitas e pendências
 routes.get('/inspecoes/modelos', ChecklistController.modelos);

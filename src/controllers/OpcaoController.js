@@ -10,13 +10,11 @@ const cipa = require('../services/cipa');
 const conformidade = require('../services/conformidade');
 const dds = require('../services/dds');
 const ocorrencias = require('../services/ocorrencias');
-const permissoes = require('../services/permissoes');
 const pgr = require('../services/pgr');
 const ppci = require('../services/ppci');
 const terceiros = require('../services/terceiros');
 const sesmt = require('../services/sesmt');
 const laudos = require('../services/laudos');
-const nr13 = require('../services/nr13');
 const checklists = require('../services/checklists');
 const brigada = require('../services/brigada');
 const produtos = require('../services/produtosQuimicos');
@@ -65,15 +63,6 @@ function montarOpcoes() {
       exige_cat: ocorrencias.EXIGE_CAT
     },
     acoes: { origens: acoes.ORIGENS, tipos_medida: acoes.TIPOS_MEDIDA, prioridades: acoes.PRIORIDADES, status: acoes.STATUS },
-    permissoes_trabalho: {
-      tipos: Object.fromEntries(Object.entries(permissoes.TIPOS).map(([k, v]) => [k, v.nome])),
-      papeis: permissoes.PAPEIS,
-      // Para o formulário: itens do checklist, papéis exigidos e se mede a atmosfera, por tipo
-      configuracao: Object.fromEntries(Object.entries(permissoes.TIPOS).map(([k, v]) => [k,
-        { checklist: v.checklist.map(([chave, texto]) => ({ chave, texto })), papeis: v.papeis, medicao: !!v.medicao }])),
-      validade_max_horas: permissoes.VALIDADE_MAX_HORAS,
-      limites_atmosfera: permissoes.LIMITES
-    },
     terceiros: { docs_empresa: terceiros.DOCS_EMPRESA, docs_trabalhador: terceiros.DOCS_TRABALHADOR },
     cipa: { cargos: cipa.CARGOS },
     dds: { frequencias: dds.FREQUENCIAS },
@@ -84,7 +73,6 @@ function montarOpcoes() {
       aposentadoria_especial: laudos.APOSENTADORIA,
       situacoes: comRotulos(laudos.SITUACOES)
     },
-    nr13: { tipos: nr13.TIPOS, tipos_inspecao: nr13.TIPOS_INSPECAO, resultados: nr13.RESULTADOS, classes_fluido: nr13.CLASSES_FLUIDO, situacoes: comRotulos(nr13.SITUACOES) },
     checklists: { respostas: checklists.RESPOSTAS, situacoes: comRotulos(checklists.SITUACOES) },
     brigada: { funcoes: brigada.FUNCOES, tipos_simulado: brigada.TIPOS_SIMULADO, situacoes: comRotulos(brigada.SITUACOES) },
     produtos_quimicos: { pictogramas: produtos.PICTOGRAMAS, palavras: produtos.PALAVRAS, estados: produtos.ESTADOS, unidades: produtos.UNIDADES, situacoes: comRotulos(produtos.SITUACOES) },
