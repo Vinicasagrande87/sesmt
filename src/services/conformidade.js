@@ -7,12 +7,10 @@ const { situacaoOrdensServico } = require('./ordensServico');
 const { situacaoPpci, DIAS_EQUIPAMENTO, DIAS_ALVARA } = require('./ppci');
 const { situacaoOcorrencias } = require('./ocorrencias');
 const { situacaoAcoes } = require('./acoes');
-const { situacaoPermissoes } = require('./permissoes');
 const { situacaoTerceiros } = require('./terceiros');
 const { situacaoCipa } = require('./cipa');
 const { situacaoSesmt } = require('./sesmt');
 const { situacaoLaudos } = require('./laudos');
-const { situacaoNr13 } = require('./nr13');
 const { situacaoChecklists } = require('./checklists');
 const { situacaoBrigada } = require('./brigada');
 const { situacaoProdutos } = require('./produtosQuimicos');
@@ -88,17 +86,6 @@ const MODULOS = {
     chave: (i) => `a${i.acao_id}`,
     gravidade: (i) => (i.situacao === 'atrasada' ? 'vermelho' : i.situacao === 'vence_em_breve' ? 'amarelo' : null)
   },
-  // Permissões de trabalho dos últimos 30 dias: vencida sem encerramento = vermelho; já começou sem todas as assinaturas = amarelo
-  permissoes: {
-    nome: 'Permissões de trabalho',
-    dataPeriodo: 'data', rotuloPeriodo: 'início',
-    async calcular(db, req, filtros, o) {
-      const itens = await situacaoPermissoes(db, req, filtros, { dataBase: o.dataBase });
-      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `pt${i.pt_id}` })) };
-    },
-    chave: (i) => `pt${i.pt_id}`,
-    gravidade: (i) => (i.situacao === 'vencida_sem_encerramento' ? 'vermelho' : i.situacao === 'aguardando_assinaturas' ? 'amarelo' : null)
-  },
   // Terceirizadas: cada exigência de cada contrato ativo (PGR/PCMSO da empresa; ASO, integração e treinamentos de quem está alocado)
   terceiros: {
     nome: 'Terceirizadas',
@@ -144,17 +131,6 @@ const MODULOS = {
     },
     chave: (i) => chaveLaudo(i),
     gravidade: (i) => (i.situacao === 'em_dia' ? null : ['sem_ltcat', 'revisao_vencida'].includes(i.situacao) ? 'vermelho' : 'amarelo')
-  },
-  // NR-13: cada equipamento ativo; inapto, sem inicial, extraordinária, vencida ou sem operador treinado = vermelho
-  nr13: {
-    nome: 'NR-13 (caldeiras, vasos, tubulações, tanques)',
-    dataPeriodo: 'ultima_inspecao', rotuloPeriodo: 'última inspeção',
-    async calcular(db, req, filtros, o) {
-      const itens = await situacaoNr13(db, req, filtros, { dias: o.dias, dataBase: o.dataBase });
-      return { itens, unidades: itens.map((i) => ({ filial_id: i.filial_id, chave: `q${i.equipamento_id}` })) };
-    },
-    chave: (i) => `q${i.equipamento_id}`,
-    gravidade: (i) => (i.situacao === 'em_dia' ? null : ['inspecao_vencendo', 'avaliacao_integridade_pendente', 'prazo_nao_definido'].includes(i.situacao) ? 'amarelo' : 'vermelho')
   },
   // Inspeções configuráveis: rotina atrasada ou não conformidade crítica sem ação = vermelho
   checklists: {

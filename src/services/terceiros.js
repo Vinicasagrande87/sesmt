@@ -1,6 +1,6 @@
 // Regras das terceirizadas: o que se exige de cada trabalhador alocado (ASO apto,
 // integração de segurança e os treinamentos do contrato), a situação de cada exigência (hoje ou numa data-base)
-// e a conferência de um trabalhador para entrar na filial ou numa permissão de trabalho.
+// e a conferência de um trabalhador para entrar na filial.
 const { hoje, somarDias, fimDoDia } = require('../utils/datas');
 const { ehAdmin } = require('../utils/escopo');
 
@@ -97,8 +97,8 @@ async function situacaoTerceiros(db, req, filtros = {}, { dias = 30, dataBase = 
   return itens.sort((a, b) => SITUACOES.indexOf(a.situacao) - SITUACOES.indexOf(b.situacao) || String(a.vencimento || '').localeCompare(String(b.vencimento || '')));
 }
 
-// Pode trabalhar na filial na data? requisitosExtra: treinamentos exigidos por fora (ex.: NR-35 da permissão de trabalho)
-async function conferirTerceiro(db, trabalhador, filialId, dataRef, requisitosExtra = []) {
+// Pode trabalhar na filial na data? (empresa e trabalhador ativos, contrato vigente, documentos e treinamentos do contrato)
+async function conferirTerceiro(db, trabalhador, filialId, dataRef) {
   const problemas = [];
   const empresa = await db('empresas_terceiras').where({ id: trabalhador.empresa_id }).first();
   if (!trabalhador.ativo) problemas.push('trabalhador inativo');
@@ -124,7 +124,7 @@ async function conferirTerceiro(db, trabalhador, filialId, dataRef, requisitosEx
   exigir('ASO', melhor(meus.filter((x) => x.tipo === 'aso'), 'aso'), 'aso');
   exigir('integração de segurança', melhor(meus.filter((x) => x.tipo === 'integracao'), 'integracao'), 'integracao');
   const doContrato = await requisitosDosTreinamentos(db, [...new Set(contratos.flatMap((c) => c.treinamentos_exigidos || []))]);
-  for (const r of [...doContrato, ...requisitosExtra]) exigir(r.nome, melhor(meus.filter((x) => atende(r, x)), 'treinamento'), 'treinamento');
+  for (const r of doContrato) exigir(r.nome, melhor(meus.filter((x) => atende(r, x)), 'treinamento'), 'treinamento');
   return { ok: !problemas.length, problemas, conferencia: conferido };
 }
 

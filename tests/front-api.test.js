@@ -98,7 +98,7 @@ test('paginação nas outras listas e o limite antigo sem paginação', async ()
   const primeira = await api('GET', '/api/auditoria?pagina=1&por_pagina=4', { token: tk.admin });
   assert.ok(primeira.body[3].id > pagina.body[0].id, 'a página 2 continua de onde a 1 parou');
 
-  for (const rota of ['/entregas', '/estoque/movimentacoes', '/ocorrencias', '/acoes', '/permissoes-trabalho', '/dds', '/relatorios-emitidos']) {
+  for (const rota of ['/entregas', '/estoque/movimentacoes', '/ocorrencias', '/acoes', '/dds', '/relatorios-emitidos']) {
     const r = await api('GET', `/api${rota}?pagina=1&por_pagina=10`, { token: tk.admin });
     assert.equal(r.status, 200, `${rota}: ${JSON.stringify(r.body)}`);
     assert.ok(Array.isArray(r.body), rota);
@@ -118,8 +118,8 @@ test('/opcoes: listas dos formulários com rótulos, só com login', async () =>
   assert.equal(o.asos.resultados.apto_restricao, 'Apto com restrição');
   assert.equal(o.asos.situacoes.demissional_pendente, 'Demissional pendente');
   assert.equal(o.ocorrencias.tipos.acidente_trajeto, 'Acidente de trajeto');
-  assert.equal(o.permissoes_trabalho.tipos.altura, 'Trabalho em altura');
-  assert.equal(o.permissoes_trabalho.validade_max_horas, 12);
+  assert.equal(o.permissoes_trabalho, undefined, 'permissões de trabalho foram removidas');
+  assert.equal(o.nr13, undefined, 'NR-13 foi removida');
   assert.equal(o.ppci.equipamentos.extintor, 'Extintor');
   assert.equal(o.dds.frequencias.semanal, 'Semanal');
   assert.equal(o.relatorios.asos, 'ASOs (NR-7)');

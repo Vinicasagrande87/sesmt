@@ -121,8 +121,7 @@ const camposFilial = [
   { nome: 'complemento', rotulo: 'Complemento', max: 255 },
   { nome: 'grau_risco', rotulo: 'Grau de risco (NR-4)', tipo: 'select', opcoes: GRAUS, numerico: true },
   { nome: 'porte', rotulo: 'Porte', tipo: 'select', opcoes: 'sesmt.portes' },
-  { nome: 'matriz', rotulo: 'É a matriz', tipo: 'checkbox' },
-  { nome: 'possui_spie', rotulo: 'Possui SPIE (NR-13)', tipo: 'checkbox' }
+  { nome: 'matriz', rotulo: 'É a matriz', tipo: 'checkbox' }
 ];
 export const filiais = {
   titulo: 'Filiais',

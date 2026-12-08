@@ -5,7 +5,7 @@ const { noEscopo, exigirFilial } = require('../utils/escopo');
 const { UFS, somenteDigitos, cnpjValido, pegar, exigirCampos } = require('../utils/validacao');
 
 const CAMPOS = ['nome', 'tipo', 'matriz', 'cnpj', 'razao_social', 'uf', 'cidade', 'codigo_ibge',
-  'bairro', 'cep', 'logradouro', 'numero', 'complemento', 'ativa', 'grau_risco', 'porte', 'possui_spie'];
+  'bairro', 'cep', 'logradouro', 'numero', 'complemento', 'ativa', 'grau_risco', 'porte'];
 
 // Limites das colunas de texto em `filiais` (migration 20261124100000): o erro cita o campo,
 // em vez do genérico "Texto maior que o permitido em algum campo" do Postgres (22001).
@@ -33,7 +33,6 @@ function normalizar(dados) {
     if (![1, 2, 3, 4].includes(grau)) throw new ErroDeNegocio(400, 'grau_risco deve ser 1, 2, 3 ou 4');
     dados.grau_risco = grau;
   }
-  if (dados.possui_spie !== undefined && typeof dados.possui_spie !== 'boolean') throw new ErroDeNegocio(400, 'possui_spie deve ser true ou false');
   if (dados.porte !== undefined && dados.porte !== null) {
     if (!['me', 'epp', 'demais'].includes(dados.porte)) throw new ErroDeNegocio(400, 'porte deve ser me, epp ou demais');
   }

@@ -1,5 +1,5 @@
 // Terceirizadas: empresa única no grupo (CNPJ), contrato por filial com treinamentos exigidos, trabalhadores e alocação,
-// documentos (só inclusão, ASO sigiloso), pendências, consulta de acesso pelo CPF, permissão de trabalho com terceirizado
+// documentos (só inclusão, ASO sigiloso), pendências, consulta de acesso pelo CPF
 // e integrações (semáforo, relatório, avisos).
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,8 +12,6 @@ const ids = {};
 const api = (...args) => amb.chamar(...args);
 const HOJE = hoje();
 const pdf = () => 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n% documento de exemplo\n%%EOF').toString('base64');
-const instante = (horas) => new Date(Date.now() + horas * 3600 * 1000).toISOString();
-const CHECK_ALTURA = { analise_risco: true, ancoragem: true, equipamentos: true, isolamento: true, clima: true, resgate: true, queda_objetos: true };
 
 before(async () => {
   amb = await iniciarAmbiente();
@@ -115,31 +113,6 @@ test('documentos, pendências e consulta de acesso pelo CPF', async () => {
   assert.ok((await acesso()).problemas.includes('sem ASO'));
   await doc({ trabalhador_id: ids.paulo, tipo: 'aso', resultado: 'apto', data_vencimento: somarDias(HOJE, 200) }, tk.saudeA);
   assert.equal((await acesso()).liberado, true);
-});
-
-test('permissão de trabalho com terceirizado: mesma conferência, ciência registrada pela equipe', async () => {
-  const pt = (participantes) => api('POST', '/permissoes-trabalho', { token: tk.tecA, body: {
-    filial_id: ids.A, tipo: 'altura', local_descricao: 'Telhado do prédio 2', servico: 'Troca de calhas', inicio: instante(0), fim: instante(6), checklist: CHECK_ALTURA, participantes } });
-  assert.equal((await api('POST', '/permissoes-trabalho/conferir', { token: tk.tecA, body: { tipo: 'altura', participantes: [{ terceiro_trabalhador_id: ids.paulo, papel: 'executante' }] } })).status, 400, 'sem filial');
-
-  const recusa = await pt([{ terceiro_trabalhador_id: ids.rui, papel: 'executante' }]);
-  assert.equal(recusa.status, 409);
-  assert.match(recusa.body.participantes[0].problemas.join(), /sem contrato ativo/);
-  assert.equal(recusa.body.participantes[0].empresa, 'Telhados Exemplo Ltda');
-
-  const ok = await pt([{ terceiro_trabalhador_id: ids.paulo, papel: 'executante' }]);
-  assert.equal(ok.status, 201, JSON.stringify(ok.body));
-  const x = ok.body.participantes[0];
-  assert.equal(x.nome, 'Paulo Telhadista');
-  assert.equal(x.empresa, 'Telhados Exemplo Ltda');
-  assert.equal(x.conferencia.terceirizado, true);
-  const ass = await api('POST', `/pt-participantes/${x.id}/assinatura-manual`, { token: tk.tecA, body: { observacao: 'Ciência dada no local, PT lida em voz alta' } });
-  assert.equal(ass.status, 201, JSON.stringify(ass.body));
-  assert.equal(ass.body.status, 'liberada');
-  const v = await api('GET', `/verificar/${ok.body.codigo_verificacao}`);
-  assert.deepEqual(v.body.participantes, [{ iniciais: 'P. T.', papel: 'executante', assinou: true }]);
-  const doc = await fetch(`${amb.base}/permissoes-trabalho/${ok.body.id}/pdf`, { headers: { Authorization: `Bearer ${tk.tecA}` } });
-  assert.equal(doc.status, 200);
 });
 
 test('integrações e encerramento do contrato', async () => {

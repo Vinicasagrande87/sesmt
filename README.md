@@ -30,7 +30,7 @@ A ideia é usar o conhecimento técnico da área para construir uma ferramenta q
 | **Nada se apaga** | Tabelas de evidência só aceitam inclusão (trava no próprio banco), correção vira anulação com motivo, a auditoria é **encadeada por hash** e cada mês é **fechado** com a impressão digital dos registros. |
 | **"Como estava em"** | Qualquer painel ou relatório pode ser refeito na situação de uma data passada, com aviso do que foi lançado depois. |
 | **Várias filiais** | Os administradores veem tudo; cada usuário só enxerga as filiais liberadas para ele, em todas as rotas (fora do escopo, a resposta é 404). |
-| **Regras das NRs** | NR-1, 4, 5, 6, 7, 10, 13, 15, 16, 26, 33 e 35, CAT, PPCI e eSocial (S-2210, S-2220, S-2240), escritas por quem trabalha na área há 14 anos. |
+| **Regras das NRs** | NR-1, 4, 5, 6, 7, 10, 15, 16, 26 e 35, CAT, PPCI e eSocial (S-2210, S-2220, S-2240), escritas por quem trabalha na área há 14 anos. |
 | **Avisos automáticos** | E-mail semanal com tudo o que vence no próximo mês, por filial. |
 | **Testado de verdade** | Cerca de 200 testes de API num PostgreSQL real e descartável (embedded-postgres), incluindo permissões por perfil e filial e as travas do banco. |
 
@@ -249,27 +249,6 @@ flowchart LR
   - resumo semanal por e-mail, em que cada responsável recebe as suas ações;
   - linha do tempo e reprogramações na impressão digital do fechamento mensal.
 
-### Permissão de trabalho (NR-35, NR-33, trabalho a quente, NR-10)
-- **Quatro tipos**, cada um com papéis obrigatórios e checklist próprio:
-  - trabalho em altura (NR-35);
-  - espaço confinado (PET, NR-33): executante, vigia e supervisor de entrada;
-  - trabalho a quente: executante e observador de fogo;
-  - eletricidade (NR-10): checklist com a sequência de desenergização do item 10.5.1.
-- **O sistema recusa quem não pode executar:**
-  - treinamento faltando ou vencido até o fim do trabalho (pela NR do tipo, ou pelos cursos que a matriz definir para cada papel);
-  - ASO faltando, vencido ou inapto (apto com restrição não bloqueia: a restrição do médico aparece como aviso);
-  - item do checklist não atendido.
-
-  A resposta lista o problema de cada pessoa, e a tentativa recusada fica na auditoria. A conferência aprovada fica guardada na permissão.
-- **Espaço confinado:**
-  - medição inicial da atmosfera obrigatória (O₂ 19,5–23%, LIE < 10%, H₂S < 8 ppm, CO < 39 ppm);
-  - uma medição fora do limite durante o trabalho **suspende a permissão na hora**.
-- **Validade:** no máximo 12 horas (um turno).
-- **Liberação:** a permissão só é liberada depois que **cada participante assina com crachá + PIN**. A gestão pode registrar a assinatura em papel, com justificativa.
-- **PDF para afixar no local** com QR. A verificação pública diz se a permissão está válida agora (`pode_trabalhar`).
-- **Encerramento** com registro de como a área ficou, ou cancelamento com motivo.
-- **Pendências e integrações:** permissão vencida sem encerramento fica vermelha no semáforo, e há relatório PDF/Excel. Assinaturas e medições só aceitam inclusão e entram no fechamento mensal.
-
 ### Empresas terceirizadas (NR-1, 1.5.8)
 - **Empresa contratada única no grupo**, pelo CNPJ: o sistema avisa se ela já existe. **Contratos por filial**, com objeto, vigência, fiscal e **treinamentos exigidos** de quem trabalha naquele contrato.
 - **Trabalhadores da contratada** (CPF único, mascarado para o perfil consulta), alocados nos contratos.
@@ -277,10 +256,6 @@ flowchart LR
   - da empresa: PGR e PCMSO (podem ser anexados, mas não são cobrados);
   - do trabalhador: ASO (só o resultado e a validade, com o arquivo só para saúde/admin), integração de segurança (12 meses por padrão) e treinamentos, pelo catálogo ou pela NR.
 - **Consulta de acesso pelo CPF** (portaria): "liberado / não liberado" na filial, com os motivos. Cada consulta fica registrada.
-- **Permissão de trabalho aceita terceirizado**, com a mesma conferência:
-  - contrato ativo na filial com ele alocado;
-  - ASO, integração e o treinamento da NR do tipo de permissão;
-  - a ciência é registrada pela equipe de SST no local.
 - **Integrações:** pendências com "como estava em", módulo no semáforo, relatório, avisos semanais e fechamento mensal.
 
 ### CIPA (NR-5)
@@ -349,24 +324,6 @@ flowchart LR
   - insalubridade e periculosidade não se acumulam (CLT, art. 193, § 2º), e o sistema avisa que o empregado precisa escolher;
   - há uma lista para a folha com quem recebe adicional ou tem aposentadoria especial.
 - **Pendências:** filial sem LTCAT, setor/função com empregados fora do LTCAT e revisão vencida ou chegando. Também entram no semáforo, no relatório, nos avisos, no fechamento mensal e no "como estava em".
-
-### NR-13: caldeiras, vasos de pressão, tubulações e tanques
-- **Categoria calculada** (Portaria MTP 1.846/2022):
-  - caldeira A (≥ 1.960 kPa) ou B (acima de 60 kPa);
-  - vaso de I a V pela Tabela 1 (classe do fluido × grupo de potencial de risco, P·V).
-- **Prazos máximos das inspeções de segurança**, com e sem SPIE da filial:
-  - caldeiras: 12 meses, ou 24 meses na categoria A se as válvulas forem testadas aos 12; 30 meses na B com SGC; 18 meses na de recuperação de álcalis; com SPIE, até 48 meses;
-  - vasos: exame externo e interno pela Tabela 2; com SPIE, o interno da categoria V fica a critério do PLH;
-  - tubulações: o prazo do vaso ou caldeira mais crítico interligado;
-  - tanques: o prazo do programa de inspeção.
-  O PLH pode antecipar a próxima data; vale a menor.
-- **Registro de segurança:** cada inspeção (inicial, periódica, extraordinária ou teste de válvulas) guarda o relatório em PDF, o PLH e o resultado. Só aceita inclusão: inspeção errada é anulada.
-- **Regras da operação:**
-  - resultado inapto tira o equipamento de operação;
-  - equipamento parado além do limite (caldeira 6 meses, vaso e tubulação 12, tanque 24) só volta com inspeção extraordinária;
-  - caldeira e vaso I/II exigem operador com o treinamento da NR-13 válido;
-  - caldeira com 25 anos precisa da avaliação de vida remanescente.
-- **Integrações:** pendências com "como estava em", semáforo, relatório, avisos de 1 mês e fechamento mensal.
 
 ### Inspeções configuráveis (checklists)
 - **Modelos:** a lista de itens é montada pelo usuário, cada item pode ser crítico e ter orientação. Modelo global é da matriz; modelo da filial é da gestão. Mudar os itens cria uma nova versão.
@@ -461,12 +418,11 @@ O modelo completo está sendo desenhado junto com a rotina real de um SESMT com 
 8. ~~**Encadeamento por hash e fechamento mensal:** prova de que nada foi alterado depois~~ ✅ concluída
 9. ~~**SESMT (NR-4):** dimensionamento pelo Anexo II, modalidade por UF, equipe e registro no gov.br~~ ✅ concluída
 10. ~~**Laudos:** LTCAT, insalubridade e periculosidade, com os adicionais de cada funcionário~~ ✅ concluída
-11. ~~**NR-13:** caldeiras, vasos de pressão, tubulações e tanques, com prazos de inspeção e operador treinado~~ ✅ concluída
-12. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
-13. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
-14. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
-15. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
-16. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em uso, com ajustes finos
+11. ~~**Inspeções configuráveis:** checklists montados pelo usuário, com rotinas, fotos e ligação com o plano de ação~~ ✅ concluída
+12. ~~**Brigada de incêndio e simulados:** por prédio, ligada ao PPCI e ao treinamento~~ ✅ concluída
+13. ~~**Produtos químicos (NR-26):** classificação GHS, FDS e QR do local~~ ✅ concluída
+14. ~~**eSocial SST:** S-2210, S-2220 e S-2240 com XML, prazos e retornos~~ ✅ concluída — backend completo
+15. **Front-end em React + Vite** (pasta `web/`, servido em `/app`): em uso, com ajustes finos
    - ✅ login, escolha da filial, "como estava em" uma data, painel de conformidade e tela de pendências de cada módulo, com PDF e Excel
    - ✅ cadastros e lançamentos de todos os módulos, em abas dentro de cada módulo: listas com filtros, formulários, detalhes e ações (anular, baixar PDF, encerrar, assinar etc.), montados a partir de configurações em `web/src/telas/`
    - ✅ área de administração: filiais, usuários, destinatários dos avisos, fechamentos mensais e auditoria
@@ -526,7 +482,7 @@ npm test
 O primeiro `npm test` baixa o PostgreSQL embutido. Cada execução:
 - sobe um banco temporário;
 - roda as migrations;
-- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail, ocorrências (CAT, investigação e indicadores), plano de ação, permissão de trabalho, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, NR-13, inspeções configuráveis, brigada, produtos químicos, eSocial, campanhas, foto e favoritos do usuário;
+- testa permissões, filtragem por filial, lotação, auditoria, entregas, estoque, treinamentos, ASOs, PGR, ordens de serviço, PPCI, relatórios, integridade (travas do banco, cadeia de hash e fechamento mensal), contas, avisos por e-mail, ocorrências (CAT, investigação e indicadores), plano de ação, terceirizadas, CIPA, DDS, SESMT (NR-4), laudos, inspeções configuráveis, brigada, produtos químicos, eSocial, campanhas, foto e favoritos do usuário;
 - apaga tudo no fim.
 
 ## Principais rotas
@@ -568,9 +524,9 @@ Para o front:
 | POST | `/entregas/qr` | Entrega por QR + PIN (+ foto), baixa PEPS |
 | POST | `/entregas` | Entrega manual com justificativa (gestão) |
 | POST | `/entregas/:id/estorno` | Estorno de entrega (gestão) |
-| GET | `/verificar/:codigo` | Verificação pública de entrega, presença, certificado, ciência de OS, inspeção de incêndio, relatório, fechamento ou permissão de trabalho |
+| GET | `/verificar/:codigo` | Verificação pública de entrega, presença, certificado, ciência de OS, inspeção de incêndio, relatório ou fechamento |
 | GET | `/painel/conformidade` | Semáforo por filial e módulo (`?filial_id=&data_base=`) |
-| GET | `/relatorios/:tipo` | PDF ou Excel (`?formato=pdf\|xlsx&data_base=&todas=true`): `conformidade`, `treinamentos`, `asos`, `ordens_servico`, `ppci`, `ocorrencias`, `acoes`, `permissoes`, `terceiros`, `cipa` |
+| GET | `/relatorios/:tipo` | PDF ou Excel (`?formato=pdf\|xlsx&data_base=&todas=true`): `conformidade`, `treinamentos`, `asos`, `ordens_servico`, `ppci`, `ocorrencias`, `acoes`, `terceiros`, `cipa` |
 | GET | `/relatorios-emitidos` | Relatórios emitidos nas filiais do usuário, com código e SHA-256 |
 | GET/POST | `/fechamentos` | Fechamento mensal da filial (POST pela gestão); `?filial_id=` lista também os meses em aberto |
 | GET | `/fechamentos/:id`, `/fechamentos/:id/conferencia` | Situação congelada / conferência do que mudou desde o fechamento |
@@ -631,13 +587,6 @@ Para o front:
 | POST | `/acoes/:id/verificar` | Verificação de eficácia por outra pessoa (ineficaz reabre) |
 | POST | `/acoes/:id/prazo`, `/acoes/:id/cancelar` | Reprogramação com motivo / cancelamento (gestão) |
 | GET | `/acoes/pendencias` | Atrasadas e vencendo (`?data_base=`, `?responsavel_id=`) |
-| POST | `/permissoes-trabalho/conferir` | Confere treinamento e ASO de cada participante, sem emitir |
-| GET/POST | `/permissoes-trabalho` | Permissões de trabalho; POST emite (recusa quem não pode) (+ `/:id/pdf`) |
-| POST | `/permissoes-trabalho/:id/assinar` | Ciência do participante por crachá + PIN (libera quando todos assinam) |
-| POST | `/permissoes-trabalho/:id/medicoes` | Medição da atmosfera (fora do limite suspende) |
-| POST | `/permissoes-trabalho/:id/encerrar`, `/:id/cancelar` | Encerramento / cancelamento |
-| GET/PUT | `/permissoes-trabalho/exigencias` | Cursos exigidos por tipo e papel (matriz) |
-| GET | `/permissoes-trabalho/pendencias` | Vencidas sem encerramento e sem todas as assinaturas |
 | GET/POST/PUT | `/terceiros/empresas` | Empresas contratadas (`?cnpj=` procura no grupo) |
 | GET/POST/PUT | `/terceiros/contratos` | Contratos por filial com treinamentos exigidos (+ `/:id/encerrar`, `/:id/alocacoes`) |
 | GET/POST/PUT | `/terceiros/trabalhadores` | Trabalhadores das contratadas |

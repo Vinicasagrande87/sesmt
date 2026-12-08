@@ -84,7 +84,7 @@ function gerar() {
     '  - `409`: conflito com a regra (ex.: CA vencido, registro duplicado);',
     '  - `429`: muitas tentativas (o cabeçalho `Retry-After` traz os segundos de espera).',
     '- **Listas e paginação:** as listas devolvem um array.',
-    '  - Nas listas grandes (funcionários, entregas, movimentações, auditoria, ocorrências, ações, permissões, DDS e relatórios emitidos), `?pagina=1&por_pagina=50` pagina o resultado, com máximo de 500 por página.',
+    '  - Nas listas grandes (funcionários, entregas, movimentações, auditoria, ocorrências, ações, DDS e relatórios emitidos), `?pagina=1&por_pagina=50` pagina o resultado, com máximo de 500 por página.',
     '  - O total vem no cabeçalho `X-Total-Count`.',
     '  - Sem `?pagina`, a resposta é a mesma de antes.',
     '- **Listas dos formulários:** `GET /api/opcoes` traz tipos, motivos, situações e os rótulos de cada um.',

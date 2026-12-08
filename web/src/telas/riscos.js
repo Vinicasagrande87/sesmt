@@ -1,4 +1,4 @@
-// Laudos, produtos químicos (NR-26), NR-13 e inspeções configuráveis
+// Laudos, produtos químicos (NR-26) e inspeções configuráveis
 import { P, filial, observacao, arquivo, hoje, anular, baixar, colAnulado, colAtivo } from './comum';
 
 // ---------- Laudos ----------
@@ -124,67 +124,6 @@ export const locaisProdutos = {
     { rotulo: 'Encerrar', perigo: true, quem: P.OPERACAO, mostrar: (l) => !l.fim, metodo: 'PUT', rota: (l) => `/produtos-quimicos/locais/${l.id}`,
       corpo: () => ({ encerrar: true }), confirmar: 'O produto não é mais usado neste local?' }
   ]
-};
-
-// ---------- NR-13 ----------
-const ehVaso = (v) => v.tipo === 'vaso_pressao';
-export const nr13 = {
-  titulo: 'Equipamentos NR-13',
-  lista: { rota: '/nr13/equipamentos' },
-  colunas: [
-    { titulo: 'TAG', campo: 'identificacao' }, { titulo: 'Tipo', campo: 'tipo', tipo: 'opcao', opcoes: 'nr13.tipos' },
-    { titulo: 'Categoria', campo: 'categoria' }, { titulo: 'Descrição', campo: 'descricao' }, { titulo: 'Filial', campo: 'filial' },
-    { titulo: 'Próxima inspeção', valor: (l) => l.proxima_inspecao || l.proxima_externa, tipo: 'data' }, colAtivo()
-  ],
-  novo: {
-    rotulo: 'Novo equipamento', quem: P.OPERACAO, largo: true,
-    campos: [
-      filial,
-      { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: 'nr13.tipos', obrigatorio: true },
-      { nome: 'identificacao', rotulo: 'Identificação (TAG)', obrigatorio: true },
-      { nome: 'descricao', rotulo: 'Descrição' },
-      { nome: 'predio_id', rotulo: 'Prédio', tipo: 'select', fonte: 'predios' },
-      { nome: 'fabricante', rotulo: 'Fabricante' },
-      { nome: 'numero_serie', rotulo: 'Nº de série' },
-      { nome: 'ano_fabricacao', rotulo: 'Ano de fabricação', tipo: 'numero' },
-      { nome: 'data_instalacao', rotulo: 'Instalação', tipo: 'data' },
-      { nome: 'classe_fluido', rotulo: 'Classe do fluido', tipo: 'select', opcoes: 'nr13.classes_fluido', mostrar: ehVaso, obrigatorio: true },
-      { nome: 'pressao_operacao_kpa', rotulo: 'Pressão de operação (kPa)', tipo: 'numero', mostrar: (v) => ['vaso_pressao', 'caldeira'].includes(v.tipo), obrigatorio: true },
-      { nome: 'volume_m3', rotulo: 'Volume (m³)', tipo: 'numero', mostrar: ehVaso, obrigatorio: true },
-      { nome: 'pmta_kpa', rotulo: 'PMTA (kPa)', tipo: 'numero', mostrar: (v) => ['vaso_pressao', 'caldeira'].includes(v.tipo) },
-      { nome: 'prazo_meses', rotulo: 'Prazo do programa de inspeção (meses)', tipo: 'numero', mostrar: (v) => v.tipo === 'tanque', obrigatorio: true },
-      { nome: 'operadores', rotulo: 'Operadores', tipo: 'multi', fonte: 'funcionarios', mostrar: (v) => v.tipo === 'caldeira' }
-    ]
-  },
-  editar: {
-    quem: P.OPERACAO, nome: (l) => l.identificacao,
-    campos: [
-      { nome: 'operadores', rotulo: 'Operadores', tipo: 'multi', fonte: 'funcionarios' },
-      { nome: 'ativo', rotulo: 'Ativo', tipo: 'checkbox' }
-    ],
-    inicial: (l) => ({ ...l, operadores: (l.operadores || []).map(String) })
-  },
-  acoes: [{
-    rotulo: 'Registrar inspeção', quem: P.OPERACAO, mostrar: (l) => l.ativo !== false, rota: (l) => `/nr13/equipamentos/${l.id}/inspecoes`, largo: true,
-    campos: [
-      { nome: 'tipo', rotulo: 'Tipo', tipo: 'select', opcoes: 'nr13.tipos_inspecao', obrigatorio: true },
-      { nome: 'data_inspecao', rotulo: 'Data', tipo: 'data', obrigatorio: true, padrao: hoje },
-      { nome: 'resultado', rotulo: 'Resultado', tipo: 'select', opcoes: 'nr13.resultados', obrigatorio: true },
-      { nome: 'plh_nome', rotulo: 'Profissional habilitado (PH)', obrigatorio: true },
-      { nome: 'plh_registro', rotulo: 'Registro do PH', obrigatorio: true },
-      { nome: 'exame_externo', rotulo: 'Exame externo', tipo: 'checkbox', padrao: true },
-      { nome: 'exame_interno', rotulo: 'Exame interno', tipo: 'checkbox' },
-      { nome: 'proxima_externa', rotulo: 'Próxima externa', tipo: 'data', ajuda: 'Vazio = prazo máximo da NR-13' },
-      { nome: 'proxima_interna', rotulo: 'Próxima interna', tipo: 'data' },
-      { nome: 'recomendacoes', rotulo: 'Recomendações', tipo: 'textarea' },
-      arquivo(true, 'Relatório de inspeção (PDF)')
-    ]
-  }],
-  detalhe: {
-    rota: (l) => `/nr13/equipamentos/${l.id}`, titulo: (l) => l.identificacao,
-    sub: { inspecoes: { titulo: 'Inspeções', colunas: ['tipo', 'data_inspecao', 'resultado', 'plh_nome', 'proxima_externa', 'proxima_interna', 'anulada'],
-      acoes: [baixar('Relatório', (i) => `/nr13-inspecoes/${i.id}/arquivo`), anular((i) => `/nr13-inspecoes/${i.id}/anular`)] } }
-  }
 };
 
 // ---------- Inspeções configuráveis ----------

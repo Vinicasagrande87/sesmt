@@ -1,4 +1,4 @@
-// Ocorrências, plano de ação, permissões de trabalho, CIPA, SESMT, eSocial e DDS
+// Ocorrências, plano de ação, CIPA, SESMT, eSocial e DDS
 import { P, filial, motivo, observacao, arquivo, hoje, anular, baixar } from './comum';
 
 const agoraLocal = () => {
@@ -196,101 +196,6 @@ export const acoes = {
     sub: { registros: { titulo: 'Histórico', colunas: ['created_at', 'tipo', 'texto', 'usuario'], acoes: [baixar('Evidência', (r) => `/acao-registros/${r.id}/arquivo`, (r) => r.arquivo_id)] } } }
 };
 export const minhasAcoes = { ...acoes, titulo: 'Minhas ações', lista: { rota: '/acoes/minhas', porFilial: false, extrair: (b) => b.map((a) => ({ ...a, id: a.acao_id })) }, editar: acoes.editar && { ...acoes.editar, rota: (l) => `/acoes/${l.id}` }, filtros: [], novo: null };
-
-// ---------- Permissões de trabalho ----------
-const camposPt = (ctx) => {
-  const config = (ctx.opcoes && ctx.opcoes.permissoes_trabalho.configuracao) || {};
-  const checklist = Object.entries(config).flatMap(([tipo, c]) => c.checklist.map((i) => ({
-    nome: `ck_${tipo}_${i.chave}`, rotulo: i.texto, tipo: 'simnao', permiteNa: true, obrigatorio: true, mostrar: (v) => v.tipo === tipo, largura: 'inteira'
-  })));
-  const mede = (v) => config[v.tipo] && config[v.tipo].medicao;
-  return [
-    filial,
-    { nome: 'tipo', rotulo: 'Tipo de trabalho', tipo: 'select', opcoes: 'permissoes_trabalho.tipos', obrigatorio: true },
-    { nome: 'predio_id', rotulo: 'Prédio', tipo: 'select', fonte: 'predios' },
-    { nome: 'setor_id', rotulo: 'Setor', tipo: 'select', fonte: 'setores' },
-    { nome: 'local_descricao', rotulo: 'Local', obrigatorio: true },
-    { nome: 'inicio', rotulo: 'Início', tipo: 'datahora', obrigatorio: true, padrao: agoraLocal },
-    { nome: 'fim', rotulo: 'Fim (máx. 12 h)', tipo: 'datahora', obrigatorio: true, padrao: () => daquiHoras(8) },
-    { nome: 'servico', rotulo: 'Serviço', tipo: 'textarea', obrigatorio: true },
-    { nome: 'epis', rotulo: 'EPIs exigidos', tipo: 'textarea', linhas: 2 },
-    { nome: 'participantes', rotulo: 'Participantes', tipo: 'lista', adicionar: 'Participante', obrigatorio: true,
-      ajuda: 'O sistema confere ASO, treinamentos exigidos e, para terceirizados, contrato e documentos', subcampos: [
-        { nome: 'papel', rotulo: 'Papel', tipo: 'select', opcoes: 'permissoes_trabalho.papeis', obrigatorio: true, padrao: 'executante' },
-        { nome: 'funcionario_id', rotulo: 'Funcionário', tipo: 'select', fonte: 'funcionarios' }
-      ] },
-    { nome: 'secao_ck', rotulo: 'Checklist (todos os itens precisam estar atendidos)', tipo: 'secao', mostrar: (v) => !!v.tipo },
-    ...checklist,
-    { nome: 'medidas_adicionais', rotulo: 'Medidas adicionais', tipo: 'textarea', ajuda: 'Obrigatório se algum item for "não se aplica"' },
-    { nome: 'secao_med', rotulo: 'Medição inicial da atmosfera', tipo: 'secao', mostrar: mede },
-    { nome: 'med_o2', rotulo: 'O₂ (%)', tipo: 'numero', mostrar: mede, obrigatorio: true },
-    { nome: 'med_lie', rotulo: 'LIE (%)', tipo: 'numero', mostrar: mede, obrigatorio: true },
-    { nome: 'med_h2s', rotulo: 'H₂S (ppm)', tipo: 'numero', mostrar: mede, obrigatorio: true },
-    { nome: 'med_co', rotulo: 'CO (ppm)', tipo: 'numero', mostrar: mede, obrigatorio: true },
-    { nome: 'med_equipamento', rotulo: 'Detector usado', mostrar: mede }
-  ];
-};
-const medicaoCampos = [
-  { nome: 'o2', rotulo: 'O₂ (%)', tipo: 'numero', obrigatorio: true }, { nome: 'lie', rotulo: 'LIE (%)', tipo: 'numero', obrigatorio: true },
-  { nome: 'h2s', rotulo: 'H₂S (ppm)', tipo: 'numero', obrigatorio: true }, { nome: 'co', rotulo: 'CO (ppm)', tipo: 'numero', obrigatorio: true },
-  { nome: 'equipamento', rotulo: 'Detector usado' }, observacao
-];
-export const permissoes = {
-  titulo: 'Permissões de trabalho',
-  lista: { rota: '/permissoes-trabalho', paginada: true },
-  colunas: [
-    { titulo: 'Nº', campo: 'numero' }, { titulo: 'Tipo', campo: 'tipo', tipo: 'opcao', opcoes: 'permissoes_trabalho.tipos' },
-    { titulo: 'Local', campo: 'local_descricao' }, { titulo: 'Início', campo: 'inicio', tipo: 'datahora' }, { titulo: 'Fim', campo: 'fim', tipo: 'datahora' },
-    situacao({ liberada: 'verde', encerrada: 'cinza', programada: 'amarelo', aguardando_assinaturas: 'vermelho', vencida_sem_encerramento: 'vermelho' })
-  ],
-  novo: {
-    rotulo: 'Emitir permissão', quem: P.OPERACAO, largo: true, campos: camposPt,
-    transformar: (c, v, ctx) => {
-      const corpo = {};
-      const checklist = {};
-      const medicao = {};
-      for (const [k, val] of Object.entries(c)) {
-        if (k.startsWith(`ck_${v.tipo}_`)) checklist[k.slice(`ck_${v.tipo}_`.length)] = val;
-        else if (k.startsWith('med_')) medicao[k.slice(4)] = val;
-        else if (!k.startsWith('ck_')) corpo[k] = val;
-      }
-      corpo.checklist = checklist;
-      if (Object.keys(medicao).length) corpo.medicao_inicial = medicao;
-      corpo.inicio = new Date(v.inicio).toISOString();
-      corpo.fim = new Date(v.fim).toISOString();
-      return corpo;
-    }
-  },
-  acoes: [
-    baixar('PDF', (l) => `/permissoes-trabalho/${l.id}/pdf`),
-    { rotulo: 'Medição', quem: P.OPERACAO, mostrar: (l) => l.tipo === 'espaco_confinado' && l.status !== 'encerrada', rota: (l) => `/permissoes-trabalho/${l.id}/medicoes`, campos: medicaoCampos },
-    { rotulo: 'Encerrar', quem: P.OPERACAO, mostrar: (l) => l.status === 'liberada', rota: (l) => `/permissoes-trabalho/${l.id}/encerrar`,
-      campos: [{ ...observacao, rotulo: 'Como a área foi deixada', obrigatorio: true, dica: 'ex.: todos saíram, área limpa e liberada' }] },
-    { rotulo: 'Cancelar', perigo: true, quem: P.OPERACAO, mostrar: (l) => !['encerrada', 'cancelada'].includes(l.status), rota: (l) => `/permissoes-trabalho/${l.id}/cancelar`, campos: [motivo] }
-  ],
-  detalhe: {
-    rota: (l) => `/permissoes-trabalho/${l.id}`, titulo: (l) => `Permissão ${l.numero}`,
-    sub: { participantes: { titulo: 'Participantes', colunas: ['funcionario', 'empresa', 'papel', 'assinado_em', 'metodo_assinatura'], acoes: [
-      { rotulo: 'Assinatura manual', quem: P.OPERACAO, mostrar: (p) => !p.assinado_em && !['encerrada', 'cancelada'].includes(p._pai.status), rota: (p) => `/pt-participantes/${p.id}/assinatura-manual`,
-        explicacao: 'Sem o crachá: justifique (funcionário próprio só a gestão pode).', campos: [{ nome: 'observacao', rotulo: 'Justificativa', tipo: 'textarea', obrigatorio: true }] }
-    ] } }
-  }
-};
-
-export const exigenciasPt = {
-  titulo: 'Treinamentos exigidos por papel',
-  lista: { rota: '/permissoes-trabalho/exigencias', porFilial: false, extrair: (d) => d.flatMap((t) => t.papeis.map((p) => ({ ...p, tipo: t.tipo, tipo_nome: t.nome, nr_padrao: t.nr_padrao }))) },
-  colunas: [
-    { titulo: 'Trabalho', campo: 'tipo_nome' }, { titulo: 'Papel', campo: 'nome' }, { titulo: 'Mínimo', campo: 'minimo' },
-    { titulo: 'Treinamentos exigidos', valor: (l) => l.treinamentos.map((t) => t.nome_treinamento).join(', ') || (l.nr_padrao ? `${l.nr_padrao} (padrão)` : '—') }
-  ],
-  acoes: [{
-    rotulo: 'Definir', quem: P.MATRIZ, metodo: 'PUT', rota: () => '/permissoes-trabalho/exigencias',
-    campos: [{ nome: 'treinamento_ids', rotulo: 'Treinamentos', tipo: 'multi', fonte: 'treinamentos' }],
-    inicial: (l) => ({ treinamento_ids: l.treinamentos.map((t) => String(t.treinamento_id)) }),
-    transformar: (c, v, l) => ({ ...c, tipo: l.tipo, papel: l.papel })
-  }]
-};
 
 // ---------- CIPA ----------
 export const mandatos = {
