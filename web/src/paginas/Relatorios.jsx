@@ -1,10 +1,14 @@
 // Relatórios: PDF/Excel de todas as áreas e por área, com código de verificação.
-// Filtros no topo: tema do relatório e período De/Até (pela data de realização do item).
+// Filtros no topo: filial (para quem enxerga mais de uma), "como estava em" uma data, tema e período De/Até.
+// Filial e data ficam na sessão (filialId e dataBase) e valem também para as pendências dos módulos.
 import { useState } from 'react';
 import { query } from '../api';
 import { useSessao } from '../sessao';
 import { formatarCelula, formatarData } from '../formato';
 import { useApi, Estado, BotoesRelatorio } from '../componentes/comum';
+
+// Hoje no fuso do navegador (AAAA-MM-DD): limite do campo "como estava em"
+const hojeLocal = () => new Date().toLocaleDateString('en-CA');
 
 // Um por tipo em src/relatorios/definicoes.js (RELATORIOS), menos "conformidade", que é a seção de todas as áreas
 const POR_AREA = [
@@ -31,7 +35,8 @@ const TEMAS = [
 ];
 
 export function Relatorios() {
-  const { filialId, dataBase } = useSessao();
+  const { usuario, filialId, setFilialId, dataBase, setDataBase } = useSessao();
+  const filiais = (usuario && usuario.filiais) || [];
   const params = { filial_id: filialId, data_base: dataBase };
   const [busca, setBusca] = useState('');
   const [tema, setTema] = useState('todos');
@@ -50,6 +55,18 @@ export function Relatorios() {
     <>
       <section>
         <div className="filtros">
+          {filiais.length > 1 && (
+            <label className="campo">Filial
+              <select value={filialId} onChange={(e) => setFilialId(e.target.value)} aria-label="Filial">
+                <option value="">Todas as filiais</option>
+                {filiais.map((f) => <option key={f.id} value={String(f.id)}>{f.nome}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="campo">Como estava em
+            <input type="date" value={dataBase} max={hojeLocal()} onChange={(e) => setDataBase(e.target.value)} aria-label="Como estava em" />
+          </label>
+          {dataBase && <button type="button" className="link-mini" onClick={() => setDataBase('')}>voltar para hoje</button>}
           <label className="campo">Tema
             <select value={tema} onChange={(e) => setTema(e.target.value)} aria-label="Tema do relatório">
               {TEMAS.map((t) => <option key={t.tipo} value={t.tipo}>{t.titulo}</option>)}
@@ -64,6 +81,7 @@ export function Relatorios() {
           <input type="search" placeholder="Buscar relatório" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar relatório" />
         </div>
         <p className="sutil">O período filtra pela data de realização do item — treinamentos pela realização, ASOs pelo exame, ocorrências pela data da ocorrência, e assim por diante. Sem período, vale o comportamento atual.</p>
+        {dataBase && <p className="aviso-data">Situação como estava em {formatarData(dataBase)}: o que foi lançado depois não entra.</p>}
         {periodoPreenchido && !periodoValido && <p className="erro" role="alert">Informe as duas datas, com De até Até.</p>}
       </section>
       {mostrarConformidade && (

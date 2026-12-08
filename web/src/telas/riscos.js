@@ -1,5 +1,5 @@
 // Laudos, produtos químicos (NR-26) e inspeções configuráveis
-import { P, filial, observacao, arquivo, hoje, anular, baixar, colAnulado, colAtivo } from './comum';
+import { P, filial, observacao, arquivo, hoje, anular, baixar, abrirAcao, colAnulado, colAtivo } from './comum';
 
 // ---------- Laudos ----------
 export const laudos = {
@@ -218,6 +218,6 @@ export const inspecoesFeitas = {
     { titulo: 'Resultado', valor: (l) => (l.anulada ? 'Anulada' : Number(l.nao_conformidades) ? 'Com não conformidade' : 'Conforme'),
       cor: (l) => (l.anulada ? 'cinza' : Number(l.nao_conformidades) ? 'amarelo' : 'verde') }
   ],
-  acoes: [anular((l) => `/inspecoes/${l.id}/anular`)],
+  acoes: [abrirAcao('inspecao', (l) => !l.anulada), anular((l) => `/inspecoes/${l.id}/anular`)],
   detalhe: { rota: (l) => `/inspecoes/${l.id}`, titulo: (l) => `Inspeção de ${String(l.data).split('-').reverse().join('/')}` }
 };

@@ -1,5 +1,5 @@
 // Ocorrências, plano de ação, CIPA, SESMT, eSocial e DDS
-import { P, filial, motivo, observacao, arquivo, hoje, anular, baixar } from './comum';
+import { P, filial, motivo, observacao, arquivo, hoje, anular, baixar, abrirAcao } from './comum';
 
 const agoraLocal = () => {
   const d = new Date();
@@ -94,6 +94,7 @@ export const ocorrencias = {
         const i = l.investigacao || {};
         return { ...i, data_inicio: i.data_inicio || hoje(), equipe: (i.equipe || []).join(', '), causas: (i.causas || []).map((c) => ({ tipo: c.tipo, categoria: c.categoria || '', descricao: c.descricao })) };
       } },
+    abrirAcao('ocorrencia', (l) => l.status !== 'cancelada'),
     { rotulo: 'Anexar', soNoDetalhe: true, quem: P.CADASTRO, mostrar: (l) => l.status !== 'cancelada', rota: (l) => `/ocorrencias/${l.id}/anexos`,
       campos: [{ nome: 'descricao', rotulo: 'Descrição', obrigatorio: true }, arquivo()] },
     { rotulo: 'Concluir', soNoDetalhe: true, quem: P.OPERACAO, mostrar: (l) => !['concluida', 'cancelada'].includes(l.status), rota: (l) => `/ocorrencias/${l.id}/concluir`,
